@@ -7,6 +7,7 @@ import { TrackingForm } from "@/components/opus-forms";
 import {
   AboutSection,
   AssuranceBand,
+  FreightShowcaseSection,
   ServicesSection,
   WhySection,
   StepsSection,
@@ -16,8 +17,6 @@ import {
 import { getSettings } from "@/lib/opus.functions";
 import { pageHead } from "@/lib/opus";
 import warehouse from "@/assets/opus-warehouse.asset.json";
-import air from "@/assets/opus-air.asset.json";
-import port from "@/assets/opus-port.asset.json";
 import global from "@/assets/opus-global.asset.json";
 const settingsOptions = queryOptions({
   queryKey: ["company-settings"],
@@ -35,22 +34,32 @@ export const Route = createFileRoute("/")({
 });
 const slides = [
   {
-    intro: "Delivering and Sending Parcels",
+    intro: "Door-to-Door & Fleet Logistics",
     headline: "QUICKLY AND EASILY",
     image: warehouse.url,
+    alt: "OPUS logistics warehouse and white delivery van for door-to-door freight",
     text: "Reliable parcel delivery. Seamless international shipping. We connect people and businesses across the world with secure transportation and dependable service. Your package matters to us — from the first mile to the last.",
   },
   {
-    intro: "Your Trusted Global Logistics Partner",
-    headline: "SAFE AND SECURE DELIVERY",
-    image: air.url,
-    text: "Important shipments deserve exceptional care. Our professional logistics team coordinates every journey with secure handling, considered routes, and attention to the details that matter.",
+    intro: "Priority Global Air Cargo",
+    headline: "FAST AIR FREIGHT",
+    image: "/images/air-freight.jpg",
+    alt: "OPUS EXPRESS DELIVERY cargo aircraft on tarmac at dusk",
+    text: "Important shipments deserve exceptional speed and care. Our air freight network coordinates every flight with priority tarmac handling, customs support, and end-to-end visibility.",
   },
   {
-    intro: "Connecting Businesses Worldwide",
-    headline: "FAST AND RELIABLE SHIPPING",
-    image: port.url,
-    text: "Bring your business closer to the world. From international parcels to commercial cargo, our transportation solutions keep your connections moving with confidence.",
+    intro: "International Maritime Shipping",
+    headline: "OCEAN FREIGHT AT SCALE",
+    image: "/images/ocean-freight.jpg",
+    alt: "OPUS EXPRESS DELIVERY container ship and cargo containers at port",
+    text: "Bring your business closer to the world. From consolidated LCL pallets to full 40ft containers, our ocean freight solutions keep global supply chains moving with confidence.",
+  },
+  {
+    intro: "Agile Urban Dispatch",
+    headline: "EXPRESS MOTORCYCLE COURIER",
+    image: "/images/motorcycle-courier.jpg",
+    alt: "OPUS EXPRESS DELIVERY motorcycle courier riding through the city",
+    text: "Beat city traffic with dedicated same-day motorcycle couriers—engineered for urgent parcels, legal documents, and rapid door-to-door handoffs.",
   },
 ];
 function Home() {
@@ -80,13 +89,7 @@ function Home() {
           key={slide.image}
           className="hero-bg"
           src={slide.image}
-          alt={
-            active === 0
-              ? "International logistics warehouse and white delivery van"
-              : active === 1
-                ? "Air freight terminal at dusk"
-                : "International shipping container port"
-          }
+          alt={slide.alt}
           fetchPriority="high"
         />
         <div className="container hero-layout">
@@ -149,6 +152,7 @@ function Home() {
         <AssuranceBand />
       </div>
       <AboutSection />
+      <FreightShowcaseSection />
       <ServicesSection />
       <WhySection />
       <StepsSection />

@@ -506,11 +506,55 @@ h3 {
   gap: 75px;
   align-items: center;
 }
+.about-media {
+  position: relative;
+}
 .about-photo {
   width: 100%;
   height: 370px;
   object-fit: cover;
   border-radius: 2px;
+  display: block;
+}
+.brand-stamp {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: 2px;
+  background: oklch(0.14 0.005 248 / 88%);
+  border: 1px solid oklch(0.39 0.006 248 / 75%);
+  backdrop-filter: blur(6px);
+  color: var(--foreground);
+}
+.brand-stamp-mark {
+  width: 24px;
+  height: 18px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.brand-stamp-text {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  display: flex;
+  flex-direction: column;
+}
+.brand-stamp-text span {
+  color: var(--primary);
+}
+.brand-stamp-text small {
+  font-family: var(--font-sans);
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--muted-foreground);
+  margin-top: 2px;
 }
 .about-content .section-text {
   margin-bottom: 24px;
@@ -531,6 +575,109 @@ h3 {
   color: var(--primary);
   width: 16px;
   height: 16px;
+}
+.freight-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+}
+.freight-card {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.freight-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+.freight-media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--secondary);
+}
+.freight-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+.freight-card:hover .freight-media img {
+  transform: scale(1.03);
+}
+.freight-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  background: oklch(0.14 0.005 248 / 88%);
+  border: 1px solid oklch(0.6 0.222 25 / 55%);
+  color: var(--foreground);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.freight-badge svg {
+  color: var(--primary);
+}
+.freight-body {
+  padding: 26px 28px 28px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.freight-body h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.freight-body p {
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--muted-foreground);
+  margin-bottom: 18px;
+}
+.freight-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: grid;
+  gap: 8px;
+}
+.freight-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--foreground);
+}
+.freight-list svg {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.freight-link {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+  text-decoration: none;
+}
+.freight-link:hover {
+  text-decoration: underline;
 }
 .service-grid {
   display: grid;
@@ -1072,8 +1219,15 @@ h3 {
   .about-photo {
     height: 280px;
   }
-  .about-layout .about-photo {
+  .about-layout .about-media {
     grid-row: 2;
+  }
+  .freight-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .freight-body {
+    padding: 22px;
   }
   .service-grid {
     grid-template-columns: 1fr;

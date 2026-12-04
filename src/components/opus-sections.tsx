@@ -4,6 +4,9 @@ import {
   Globe2,
   Truck,
   Plane,
+  Ship,
+  Bike,
+  Home as HomeIcon,
   Clock3,
   Boxes,
   Package,
@@ -55,16 +58,34 @@ export function AssuranceBand() {
     </div>
   );
 }
+export function BrandStamp() {
+  return (
+    <span className="brand-stamp" aria-hidden="true">
+      <svg className="brand-stamp-mark" viewBox="0 0 65 50" fill="currentColor">
+        <path d="M5 23 41 5 59 10 31 23 49 25 27 38 8 35 30 24Z" />
+        <path d="m0 29 15 1 13 7-13 7Z" />
+        <path d="m38 36 22-12 5 4-23 13Z" />
+      </svg>
+      <span className="brand-stamp-text">
+        OPUS<span>.</span>
+        <small>EXPRESS DELIVERY</small>
+      </span>
+    </span>
+  );
+}
 export function AboutSection() {
   return (
     <section className="section">
       <div className="container about-layout">
-        <img
-          className="about-photo"
-          src={warehouse.url}
-          alt="Modern logistics warehouse with a white delivery van"
-          loading="lazy"
-        />
+        <div className="about-media">
+          <img
+            className="about-photo"
+            src={warehouse.url}
+            alt="Modern OPUS logistics warehouse with a white delivery van"
+            loading="lazy"
+          />
+          <BrandStamp />
+        </div>
         <div className="about-content">
           <p className="eyebrow">A world of possibilities</p>
           <h2>
@@ -117,6 +138,121 @@ const icons = {
   box: Boxes,
   package: Package,
 };
+const freightModes = [
+  {
+    icon: Plane,
+    tag: "24–72h Global Air",
+    title: "Air Freight",
+    image: "/images/air-freight.jpg",
+    alt: "OPUS EXPRESS DELIVERY cargo aircraft being loaded on an airport tarmac at dusk",
+    showLogoOverlay: false,
+    description:
+      "Time-critical international air cargo connecting major aviation hubs with priority tarmac handling, customs coordination, and temperature-sensitive care.",
+    highlights: [
+      "Priority airport-to-airport & charter capacity",
+      "Expedited customs clearance & airway bill handling",
+      "Real-time flight milestone updates",
+    ],
+  },
+  {
+    icon: Ship,
+    tag: "FCL & LCL Maritime",
+    title: "Ocean Freight",
+    image: "/images/ocean-freight.jpg",
+    alt: "OPUS EXPRESS DELIVERY shipping containers being loaded onto a cargo vessel at port",
+    showLogoOverlay: false,
+    description:
+      "Cost-effective maritime shipping for commercial cargo and bulk consignments, offering full-container (FCL) and consolidated (LCL) routes worldwide.",
+    highlights: [
+      "20ft & 40ft container and palletized LCL options",
+      "Deep-water port consolidation & inland drayage",
+      "Dedicated documentation & port release support",
+    ],
+  },
+  {
+    icon: Bike,
+    tag: "Same-Day Metro",
+    title: "Motorcycle Express Courier",
+    image: "/images/motorcycle-courier.jpg",
+    alt: "OPUS EXPRESS DELIVERY motorcycle courier riding through the city at dusk",
+    showLogoOverlay: false,
+    description:
+      "Agile citywide dispatch engineered to beat urban congestion—ideal for urgent documents, high-value parcels, and same-day local deliveries.",
+    highlights: [
+      "Rapid point-to-point urban pickup & drop-off",
+      "Weatherproof, lockable insulated cargo box",
+      "Direct sender-to-recipient handoff",
+    ],
+  },
+  {
+    icon: HomeIcon,
+    tag: "First to Last Mile",
+    title: "Door-to-Door Delivery Freight",
+    image: warehouse.url,
+    alt: "OPUS EXPRESS DELIVERY fleet van and logistics hub for door-to-door freight",
+    showLogoOverlay: true,
+    description:
+      "Complete end-to-end collection from your doorstep or loading bay straight to your recipient’s address—combining fleet vans, hub sorting, and signature proof.",
+    highlights: [
+      "Scheduled doorstep & warehouse collection",
+      "Unified road, air, and last-mile van network",
+      "Verified proof of delivery at the recipient’s door",
+    ],
+  },
+] as const;
+
+export function FreightShowcaseSection() {
+  return (
+    <section className="section alt" aria-label="Freight and delivery modes">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <p className="eyebrow">Multi-modal fleet</p>
+            <h2>
+              Air, Ocean, Motorcycle &amp;
+              <br />
+              Door-to-Door Freight.
+            </h2>
+          </div>
+          <p className="section-text">
+            Every route, every vehicle class, and every mile coordinated under one OPUS EXPRESS
+            DELIVERY standard.
+          </p>
+        </div>
+        <div className="freight-grid">
+          {freightModes.map((mode) => (
+            <article className="freight-card" key={mode.title}>
+              <div className="freight-media">
+                <img src={mode.image} alt={mode.alt} loading="lazy" />
+                <span className="freight-badge">
+                  <mode.icon size={14} aria-hidden="true" />
+                  {mode.tag}
+                </span>
+                {mode.showLogoOverlay && <BrandStamp />}
+              </div>
+              <div className="freight-body">
+                <h3>{mode.title}</h3>
+                <p>{mode.description}</p>
+                <ul className="freight-list">
+                  {mode.highlights.map((item) => (
+                    <li key={item}>
+                      <Check size={15} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Link className="freight-link" to="/contact">
+                  Request {mode.title.toLowerCase()} quote
+                  <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 export function ServicesSection() {
   return (
     <section className="section alt">
