@@ -34,6 +34,9 @@ export interface ShipmentMeta {
   notes?: string | undefined;
   documentName?: string | undefined;
   proofOfDelivery?: string | undefined;
+  arrivalPercentage?: number | undefined;
+  paymentMethods?: string[] | undefined;
+  paymentNote?: string | undefined;
 }
 
 export interface CustomerRecord {

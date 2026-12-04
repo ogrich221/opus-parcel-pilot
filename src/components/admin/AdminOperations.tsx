@@ -486,6 +486,13 @@ export function ShipmentsView({
 }
 
 /* ==================== 8. TRACKING SYSTEM MANAGEMENT ==================== */
+const PAYMENT_OPTION_CHOICES = [
+  "Bank Transfer",
+  "Card Payment",
+  "Cash on Collection",
+  "Corporate Invoice",
+] as const;
+
 export function TrackingView({
   shipments,
   store,
@@ -495,11 +502,20 @@ export function TrackingView({
   onToast,
 }: CommonProps) {
   const [selectedCode, setSelectedCode] = useState(shipments[0]?.tracking_code ?? "");
+  const [editingEventId, setEditingEventId] = useState<string | null>(null);
   const [eventStatus, setEventStatus] = useState<string>(SHIPMENT_STATUSES[3]);
   const [eventLocation, setEventLocation] = useState("");
   const [eventDate, setEventDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [eventTime, setEventTime] = useState(() => new Date().toTimeString().slice(0, 5));
   const [eventNote, setEventNote] = useState("");
+  const [arrivalPct, setArrivalPct] = useState<number>(50);
+  const [paymentMethods, setPaymentMethods] = useState<string[]>([
+    "Bank Transfer",
+    "Card Payment",
+  ]);
+  const [paymentNote, setPaymentNote] = useState("");
+  const [paymentAmount, setPaymentAmount] = useState("");
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("pending");
   const [eta, setEta] = useState("");
   const [podName, setPodName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -509,6 +525,37 @@ export function TrackingView({
     ? store.trackingEvents.filter((e) => e.trackingCode === activeShipment.tracking_code)
     : [];
 
+  function selectShipment(code: string) {
+    setSelectedCode(code);
+    setEditingEventId(null);
+    const meta = store.shipmentMeta[code];
+    setArrivalPct(meta?.arrivalPercentage ?? 50);
+    setPaymentMethods(meta?.paymentMethods ?? ["Bank Transfer", "Card Payment"]);
+    setPaymentNote(meta?.paymentNote ?? "");
+  }
+
+  function startEditStep(ev: {
+    id: string;
+    status: string;
+    location: string;
+    date: string;
+    time: string;
+    note: string;
+  }) {
+    setEditingEventId(ev.id);
+    setEventStatus(ev.status);
+    setEventLocation(ev.location);
+    setEventDate(ev.date);
+    setEventTime(ev.time);
+    setEventNote(ev.note);
+  }
+
+  function togglePaymentOption(opt: string) {
+    setPaymentMethods((prev) =>
+      prev.includes(opt) ? prev.filter((item) => item !== opt) : [...prev, opt],
+    );
+  }
+
   async function addTimelineEvent(e: FormEvent, markDelivered = false) {
     e.preventDefault();
     if (!activeShipment) {
@@ -516,6 +563,7 @@ export function TrackingView({
       return;
     }
     const nextStatus = markDelivered ? "Delivered" : eventStatus;
+    const nextPct = markDelivered ? 100 : Math.max(0, Math.min(100, arrivalPct));
     setBusy(true);
     const { error } = await supabase
       .from("shipments")
@@ -533,36 +581,107 @@ export function TrackingView({
       return;
     }
 
-    onUpdateStore((prev) => ({
-      ...prev,
-      shipmentMeta: {
-        ...prev.shipmentMeta,
-        [activeShipment.tracking_code]: {
-          ...prev.shipmentMeta[activeShipment.tracking_code],
-          proofOfDelivery:
-            podName || prev.shipmentMeta[activeShipment.tracking_code]?.proofOfDelivery,
+    const currency = store.publishedContent.currency || "USD";
+    const parsedAmt = Number(paymentAmount);
+
+    onUpdateStore((prev) => {
+      const nextEvents = editingEventId
+        ? prev.trackingEvents.map((ev) =>
+            ev.id === editingEventId
+              ? {
+                  ...ev,
+                  status: nextStatus,
+                  location:
+                    eventLocation.trim() || activeShipment.current_location || activeShipment.origin,
+                  date: eventDate,
+                  time: eventTime,
+                  note: eventNote.trim() || `Updated to ${nextStatus}`,
+                  proofOfDelivery: podName || ev.proofOfDelivery,
+                }
+              : ev,
+          )
+        : [
+            {
+              id: makeId("trk"),
+              trackingCode: activeShipment.tracking_code,
+              status: nextStatus,
+              location:
+                eventLocation.trim() || activeShipment.current_location || activeShipment.origin,
+              date: eventDate,
+              time: eventTime,
+              note: eventNote.trim() || `Updated to ${nextStatus}`,
+              proofOfDelivery: podName || undefined,
+            },
+            ...prev.trackingEvents,
+          ];
+
+      let nextPayments = prev.payments;
+      if (Number.isFinite(parsedAmt) && parsedAmt > 0) {
+        const existingPay = prev.payments.find(
+          (p) => p.trackingCode === activeShipment.tracking_code,
+        );
+        if (existingPay) {
+          nextPayments = prev.payments.map((p) =>
+            p.id === existingPay.id
+              ? {
+                  ...p,
+                  amount: parsedAmt,
+                  status: paymentStatus,
+                  method: paymentMethods[0] || p.method,
+                  verifiedAt: paymentStatus === "paid" ? new Date().toISOString() : p.verifiedAt,
+                }
+              : p,
+          );
+        } else {
+          const meta = prev.shipmentMeta[activeShipment.tracking_code];
+          nextPayments = [
+            {
+              id: makeId("pay"),
+              reference: generatePaymentReference(),
+              customerId: meta?.customerId ?? "",
+              customerName: meta?.customerName || "Shipment Recipient",
+              trackingCode: activeShipment.tracking_code,
+              amount: parsedAmt,
+              currency,
+              status: paymentStatus,
+              method: paymentMethods[0] || "Bank Transfer",
+              createdAt: new Date().toISOString(),
+              verifiedAt: paymentStatus === "paid" ? new Date().toISOString() : undefined,
+              note: paymentNote.trim(),
+            },
+            ...prev.payments,
+          ];
+        }
+      }
+
+      return {
+        ...prev,
+        payments: nextPayments,
+        shipmentMeta: {
+          ...prev.shipmentMeta,
+          [activeShipment.tracking_code]: {
+            ...prev.shipmentMeta[activeShipment.tracking_code],
+            arrivalPercentage: nextPct,
+            paymentMethods,
+            paymentNote: paymentNote.trim(),
+            proofOfDelivery:
+              podName || prev.shipmentMeta[activeShipment.tracking_code]?.proofOfDelivery,
+          },
         },
-      },
-      trackingEvents: [
-        {
-          id: makeId("trk"),
-          trackingCode: activeShipment.tracking_code,
-          status: nextStatus,
-          location: eventLocation.trim() || activeShipment.current_location || activeShipment.origin,
-          date: eventDate,
-          time: eventTime,
-          note: eventNote.trim() || `Updated to ${nextStatus}`,
-          proofOfDelivery: podName || undefined,
-        },
-        ...prev.trackingEvents,
-      ],
-    }));
+        trackingEvents: nextEvents,
+      };
+    });
     onLog(
       "tracking",
-      markDelivered ? "Marked shipment delivered" : "Added tracking event",
-      `${activeShipment.tracking_code} · ${nextStatus} at ${eventLocation || activeShipment.current_location}`,
+      markDelivered
+        ? "Marked shipment delivered"
+        : editingEventId
+          ? "Updated parcel movement step"
+          : "Added parcel movement step",
+      `${activeShipment.tracking_code} · ${nextStatus} (${nextPct}%) at ${eventLocation || activeShipment.current_location}`,
     );
-    onToast(`Tracking synchronized for ${activeShipment.tracking_code}.`);
+    onToast(`Tracking (${nextPct}% arrival) synchronized for ${activeShipment.tracking_code}.`);
+    setEditingEventId(null);
     setEventNote("");
     await onReloadDb();
     setBusy(false);
@@ -575,12 +694,12 @@ export function TrackingView({
           <div>
             <h2>Tracking Control Center</h2>
             <p className="adm-card-sub">
-              Every update synchronizes immediately with the public tracking page.
+              Update parcel movement steps, arrival percentage, and payment options.
             </p>
           </div>
           <select
             value={activeShipment?.tracking_code ?? ""}
-            onChange={(e) => setSelectedCode(e.target.value)}
+            onChange={(e) => selectShipment(e.target.value)}
             style={{ height: 36, padding: "0 10px", borderRadius: 6, border: "1px solid #cbd5e1" }}
           >
             {shipments.length === 0 && <option value="">No shipments</option>}
@@ -598,7 +717,7 @@ export function TrackingView({
           <form onSubmit={(e) => void addTimelineEvent(e, false)} className="adm-form">
             <div className="adm-form-grid">
               <label className="adm-field">
-                <span>New Status</span>
+                <span>{editingEventId ? "Edit Step Status" : "New Movement Status"}</span>
                 <select value={eventStatus} onChange={(e) => setEventStatus(e.target.value)}>
                   {SHIPMENT_STATUSES.map((st) => (
                     <option key={st} value={st}>
@@ -627,6 +746,27 @@ export function TrackingView({
                 <input type="time" value={eventTime} onChange={(e) => setEventTime(e.target.value)} />
               </label>
             </div>
+            <label className="adm-field">
+              <span>Shipment Arrival Percentage ({arrivalPct}%)</span>
+              <div className="adm-btn-row">
+                <input
+                  type="range"
+                  min={0}
+                  max={100}
+                  value={arrivalPct}
+                  onChange={(e) => setArrivalPct(Number(e.target.value))}
+                  style={{ flex: 1, accentColor: "#e52b32" }}
+                />
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={arrivalPct}
+                  onChange={(e) => setArrivalPct(Number(e.target.value))}
+                  style={{ width: 80 }}
+                />
+              </div>
+            </label>
             <div className="adm-form-grid">
               <label className="adm-field">
                 <span>Update Estimated Delivery</span>
@@ -652,17 +792,88 @@ export function TrackingView({
                 onChange={(e) => setEventNote(e.target.value)}
               />
             </label>
+
+            <div
+              style={{
+                border: "1px solid #e2e8f0",
+                borderRadius: 8,
+                padding: 12,
+                background: "#f8fafc",
+                display: "grid",
+                gap: 10,
+              }}
+            >
+              <strong style={{ fontSize: 13 }}>Payment Options &amp; Shipment Billing</strong>
+              <div className="adm-btn-row">
+                {PAYMENT_OPTION_CHOICES.map((opt) => (
+                  <label className="adm-check" key={opt} style={{ fontSize: 12.5 }}>
+                    <input
+                      type="checkbox"
+                      checked={paymentMethods.includes(opt)}
+                      onChange={() => togglePaymentOption(opt)}
+                    />
+                    {opt}
+                  </label>
+                ))}
+              </div>
+              <div className="adm-form-grid">
+                <label className="adm-field">
+                  <span>Amount ({store.publishedContent.currency || "USD"}, optional)</span>
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    placeholder="180.00"
+                    value={paymentAmount}
+                    onChange={(e) => setPaymentAmount(e.target.value)}
+                  />
+                </label>
+                <label className="adm-field">
+                  <span>Payment Status</span>
+                  <select
+                    value={paymentStatus}
+                    onChange={(e) => setPaymentStatus(e.target.value as PaymentStatus)}
+                  >
+                    <option value="pending">Pending</option>
+                    <option value="paid">Paid</option>
+                    <option value="failed">Failed</option>
+                    <option value="refunded">Refunded</option>
+                  </select>
+                </label>
+              </div>
+              <label className="adm-field">
+                <span>Payment Instructions / Note</span>
+                <input
+                  placeholder="Pay on delivery or via OPUS corporate invoice"
+                  value={paymentNote}
+                  onChange={(e) => setPaymentNote(e.target.value)}
+                />
+              </label>
+            </div>
+
             <div className="adm-btn-row">
               <button type="submit" className="adm-btn adm-btn-primary" disabled={busy}>
-                Push Tracking Update
+                {editingEventId ? "Save Step Changes" : "Push Tracking Update"}
               </button>
+              {editingEventId && (
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-outline"
+                  onClick={() => {
+                    setEditingEventId(null);
+                    setEventNote("");
+                  }}
+                >
+                  Cancel Edit
+                </button>
+              )}
               <button
                 type="button"
                 className="adm-btn adm-btn-dark"
                 disabled={busy}
                 onClick={(e) => void addTimelineEvent(e, true)}
               >
-                <CheckCircle2 size={15} /> Mark as Delivered
+                <CheckCircle2 size={15} /> Mark as Delivered (100%)
               </button>
             </div>
           </form>
@@ -681,6 +892,7 @@ export function TrackingView({
                   <th>When</th>
                   <th>Status</th>
                   <th>Location &amp; Note</th>
+                  <th>Step</th>
                 </tr>
               </thead>
               <tbody>
@@ -700,6 +912,34 @@ export function TrackingView({
                           <FileText size={11} /> POD: {ev.proofOfDelivery}
                         </div>
                       )}
+                    </td>
+                    <td>
+                      <div className="adm-btn-row">
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn-outline adm-btn-sm"
+                          onClick={() => startEditStep(ev)}
+                          title="Edit step"
+                        >
+                          <Edit3 size={12} />
+                        </button>
+                        <button
+                          type="button"
+                          className="adm-btn adm-btn-danger adm-btn-sm"
+                          onClick={() => {
+                            onUpdateStore(
+                              (prev) => ({
+                                ...prev,
+                                trackingEvents: prev.trackingEvents.filter((x) => x.id !== ev.id),
+                              }),
+                              "Movement step removed.",
+                            );
+                          }}
+                          title="Delete step"
+                        >
+                          <Trash2 size={12} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

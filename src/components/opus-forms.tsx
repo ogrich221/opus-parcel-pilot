@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, PackageCheck, Search, Send, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ShipmentTrackingView } from "@/components/ShipmentTrackingView";
 import { trackingSchema, inquirySchema } from "@/lib/opus";
 import { trackShipment, sendInquiry } from "@/lib/opus.functions";
 import type { Database } from "@/integrations/supabase/types";
@@ -53,25 +54,7 @@ export function TrackingForm({ compact = false }: { compact?: boolean }) {
       </form>
       <div aria-live="polite">
         {message && <p className="tracking-message">{message}</p>}
-        {result && (
-          <div className="shipment-result">
-            <div>
-              <PackageCheck />
-              <strong>{result.status}</strong>
-            </div>
-            <p>{result.tracking_code}</p>
-            <dl>
-              <dt>From</dt>
-              <dd>{result.origin}</dd>
-              <dt>To</dt>
-              <dd>{result.destination}</dd>
-              <dt>Current location</dt>
-              <dd>{result.current_location || "Awaiting update"}</dd>
-              <dt>Estimated delivery</dt>
-              <dd>{result.estimated_delivery || "To be confirmed"}</dd>
-            </dl>
-          </div>
-        )}
+        {result && <ShipmentTrackingView shipment={result} />}
       </div>
       {!compact && (
         <p className="tracking-note">
