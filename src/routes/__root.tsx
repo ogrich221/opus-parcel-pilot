@@ -10,7 +10,7 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
-import { Header, Footer, SupportChat } from "@/components/opus-shell";
+import { Header, Footer } from "@/components/opus-shell";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -138,7 +138,6 @@ function RootComponent() {
       <Header />
       <Outlet />
       <Footer />
-      <SupportChat />
     </QueryClientProvider>
   );
 }

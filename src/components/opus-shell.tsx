@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowRight, Menu, X, MessageCircle, Facebook, Instagram, Linkedin } from "lucide-react";
+import { ArrowRight, Menu, X, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Button } from "./ui/button";
-import { InquiryForm } from "./opus-forms";
 export function Logo() {
   return (
     <Link to="/" className="brand" aria-label="OPUS EXPRESS DELIVERY home">
@@ -161,83 +160,5 @@ export function Footer() {
         </div>
       </div>
     </footer>
-  );
-}
-export function SupportChat() {
-  const [open, setOpen] = useState(false);
-  const [greeting, setGreeting] = useState(true);
-  const [topic, setTopic] = useState("");
-  return (
-    <div className="chat-widget">
-      {open ? (
-        <section className="chat-panel" aria-label="Customer support">
-          <div className="chat-header">
-            <div>
-              <strong>OPUS Customer Support</strong>
-              <small>Let’s get your shipment moving</small>
-            </div>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Close support chat"
-              onClick={() => setOpen(false)}
-            >
-              <X />
-            </Button>
-          </div>
-          <div className="chat-body">
-            <p className="chat-welcome">
-              {topic === "more"
-                ? "We can help with international parcels, express shipping, air freight, and collection. Tell us what you need."
-                : "Hi! Welcome to OPUS EXPRESS DELIVERY. Leave your question and email so our team can follow up."}
-            </p>
-            <InquiryForm support />
-          </div>
-        </section>
-      ) : (
-        greeting && (
-          <div className="chat-greeting">
-            <Button
-              className="close-greeting"
-              variant="ghost"
-              size="icon"
-              aria-label="Dismiss greeting"
-              onClick={() => setGreeting(false)}
-            >
-              <X size={12} />
-            </Button>
-            <p>👋 Hi! How can we help?</p>
-            <div className="chat-quick">
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setTopic("question");
-                  setOpen(true);
-                }}
-              >
-                I have a question
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => {
-                  setTopic("more");
-                  setOpen(true);
-                }}
-              >
-                Tell me more
-              </Button>
-            </div>
-          </div>
-        )
-      )}
-      <Button
-        variant="support"
-        className="chat-launcher"
-        aria-label={open ? "Close customer support" : "Open customer support"}
-        onClick={() => setOpen(!open)}
-      >
-        {open ? <X /> : <MessageCircle />}
-      </Button>
-    </div>
   );
 }

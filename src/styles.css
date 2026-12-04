@@ -769,90 +769,6 @@ h3 {
 .social-links svg {
   width: 13px;
 }
-.chat-widget {
-  position: fixed;
-  right: 25px;
-  bottom: 24px;
-  z-index: 40;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 12px;
-}
-.chat-launcher {
-  width: 57px;
-  height: 57px;
-  border-radius: 50%;
-  box-shadow: var(--shadow-float);
-}
-.chat-launcher svg {
-  width: 27px;
-  height: 27px;
-}
-.chat-greeting {
-  background: var(--paper);
-  color: var(--ink);
-  padding: 15px 18px;
-  border-radius: 6px;
-  font-size: 13px;
-  box-shadow: var(--shadow-float);
-  min-width: 218px;
-  position: relative;
-}
-.chat-greeting .close-greeting {
-  position: absolute;
-  right: 0;
-  top: -23px;
-  width: 23px;
-  height: 23px;
-  color: var(--foreground);
-}
-.chat-quick {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 6px;
-  margin-top: 11px;
-}
-.chat-quick button {
-  font-size: 11px;
-  height: 28px;
-  border: 1px solid color-mix(in oklab, var(--support) 35%, transparent);
-  color: var(--support);
-  background: var(--paper);
-}
-.chat-panel {
-  width: 350px;
-  max-height: calc(100dvh - 115px);
-  overflow: auto;
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  box-shadow: var(--shadow-float);
-}
-.chat-header {
-  background: var(--secondary);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 18px;
-}
-.chat-header strong {
-  font-size: 15px;
-}
-.chat-header small {
-  display: block;
-  font-size: 11px;
-  color: var(--muted-foreground);
-}
-.chat-body {
-  padding: 22px;
-}
-.chat-welcome {
-  font-size: 14px;
-  color: var(--muted-foreground);
-  margin-bottom: 20px;
-}
 .page-main {
   padding-top: 104px;
 }
@@ -1034,9 +950,6 @@ h3 {
   .footer-grid {
     gap: 25px;
   }
-  .chat-greeting {
-    min-width: 195px;
-  }
 }
 @media (max-width: 760px) {
   .container {
@@ -1200,22 +1113,6 @@ h3 {
   .footer-bottom {
     gap: 15px;
     font-size: 10px;
-  }
-  .chat-widget {
-    right: 14px;
-    bottom: 15px;
-  }
-  .chat-greeting {
-    min-width: 190px;
-    font-size: 12px;
-    padding: 13px 16px;
-  }
-  .chat-launcher {
-    width: 49px;
-    height: 49px;
-  }
-  .chat-panel {
-    width: min(350px, calc(100vw - 28px));
   }
   .page-main {
     padding-top: 84px;
