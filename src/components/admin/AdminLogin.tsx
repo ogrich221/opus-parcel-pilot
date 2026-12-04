@@ -12,7 +12,6 @@ import {
   Copy,
   Check,
 } from "lucide-react";
-import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 
 interface AdminLoginProps {
   signedInEmail?: string;
@@ -290,21 +289,13 @@ export function AdminLogin({
               <span>Or continue with SSO</span>
             </div>
 
-            <div className="adm-oauth-row">
+            <div className="adm-oauth-row" style={{ gridTemplateColumns: "1fr" }}>
               <button
                 type="button"
                 className="adm-btn adm-btn-outline"
                 onClick={() => void onOAuth("google")}
               >
-                Google
-              </button>
-              <button
-                type="button"
-                className="adm-btn adm-btn-outline"
-                onClick={() => void onOAuth("lovable")}
-              >
-                <LovableMark />
-                Lovable
+                Continue with Google
               </button>
             </div>
           </>
