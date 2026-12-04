@@ -26,6 +26,7 @@ function AdminRoute() {
   const [loading, setLoading] = useState(true);
   const [signed, setSigned] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
+  const [adminUserId, setAdminUserId] = useState("");
   const [isAdmin, setIsAdmin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -39,6 +40,7 @@ function AdminRoute() {
     } = await supabase.auth.getSession();
     setSigned(Boolean(session));
     setAdminEmail(session?.user.email ?? "");
+    setAdminUserId(session?.user.id ?? "");
     if (!session) {
       setIsAdmin(false);
       setLoading(false);
@@ -80,6 +82,29 @@ function AdminRoute() {
     const result = await supabase.auth.signInWithPassword({ email, password });
     if (result.error) setMessage(result.error.message);
     else await load();
+    setBusy(false);
+  }
+
+  async function handleRegister(fullName: string, email: string, password: string) {
+    setBusy(true);
+    setMessage("");
+    const result = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: { full_name: fullName },
+        emailRedirectTo: window.location.origin + "/admin",
+      },
+    });
+    if (result.error) {
+      setMessage(result.error.message);
+    } else if (!result.data.session) {
+      setMessage(
+        "Solo admin account registered. Check your email to confirm your address, then sign in to activate admin access.",
+      );
+    } else {
+      await load();
+    }
     setBusy(false);
   }
 
@@ -125,10 +150,13 @@ function AdminRoute() {
     return (
       <AdminLogin
         signedInEmail={adminEmail}
+        signedInUserId={adminUserId}
         isUnauthorized={signed && !isAdmin}
         busy={busy}
         message={message}
         onLogin={handleLogin}
+        onRegister={handleRegister}
+        onRetryCheck={load}
         onResetPassword={handleResetPassword}
         onOAuth={handleOAuth}
         onSignOut={() => handleSignOut()}
