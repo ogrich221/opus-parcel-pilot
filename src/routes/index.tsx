@@ -16,6 +16,11 @@ import {
 } from "@/components/opus-sections";
 import { getSettings } from "@/lib/opus.functions";
 import { pageHead } from "@/lib/opus";
+import {
+  defaultSiteContent,
+  loadPublishedSiteContent,
+  type SiteContentConfig,
+} from "@/lib/admin-store";
 import warehouse from "@/assets/opus-warehouse.asset.json";
 import global from "@/assets/opus-global.asset.json";
 const settingsOptions = queryOptions({
@@ -63,28 +68,53 @@ const slides = [
   },
 ];
 function Home() {
+  const [cms, setCms] = useState<SiteContentConfig>(defaultSiteContent);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const { data: settings } = useSuspenseQuery(settingsOptions);
   useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = setInterval(() => setActive((a) => (a + 1) % slides.length), 9000);
+    const published = loadPublishedSiteContent();
+    setCms(published);
+    if (published.heroActiveSlide >= 0 && published.heroActiveSlide < published.slides.length) {
+      setActive(published.heroActiveSlide);
+    }
+  }, []);
+  const activeSlides = cms.slides.length > 0 ? cms.slides : slides;
+  useEffect(() => {
+    if (!cms.heroAutoRotate || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+      return;
+    const timer = setInterval(() => setActive((a) => (a + 1) % activeSlides.length), 9000);
     return () => clearInterval(timer);
-  }, [paused]);
-  const slide = slides[active] ?? slides[0];
+  }, [paused, cms.heroAutoRotate, activeSlides.length]);
+  const slide = activeSlides[active] ?? activeSlides[0];
   if (!slide) return null;
   return (
     <main>
-      <section
-        className="hero"
-        aria-label="International delivery"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
-        }}
-      >
+      {cms.announcement && (
+        <div
+          style={{
+            background: "var(--primary)",
+            color: "#ffffff",
+            textAlign: "center",
+            padding: "8px 16px",
+            fontSize: 13,
+            fontWeight: 600,
+          }}
+        >
+          {cms.announcement}
+        </div>
+      )}
+      {cms.heroVisible && (
+        <section
+          className="hero"
+          aria-label="International delivery"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocusCapture={() => setPaused(true)}
+          onBlurCapture={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false);
+          }}
+        >
         <img
           key={slide.image}
           className="hero-bg"
@@ -129,9 +159,9 @@ function Home() {
           <div className="container">
             <span className="hero-bottom-label">YOUR WORLD. DELIVERED.</span>
             <div className="slide-dots" aria-label="Choose slide">
-              {slides.map((s, i) => (
+              {activeSlides.map((s, i) => (
                 <Button
-                  key={s.headline}
+                  key={s.headline + i}
                   variant="ghost"
                   size="icon"
                   aria-label={`Show slide ${i + 1}`}
@@ -148,6 +178,7 @@ function Home() {
           </div>
         </div>
       </section>
+      )}
       <div id="delivery-services">
         <AssuranceBand />
       </div>

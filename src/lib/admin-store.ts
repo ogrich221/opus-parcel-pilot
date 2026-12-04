@@ -1,0 +1,338 @@
+import { services as defaultServices } from "./opus";
+
+export const SHIPMENT_STATUSES = [
+  "Shipment Registered",
+  "Processing",
+  "Picked Up",
+  "In Transit",
+  "Arrived at Sorting Facility",
+  "Customs Clearance",
+  "Out for Delivery",
+  "Delivered",
+  "Delivery Attempted",
+  "On Hold",
+  "Returned to Sender",
+] as const;
+
+export type ShipmentStatus = (typeof SHIPMENT_STATUSES)[number];
+
+export interface TrackingEvent {
+  id: string;
+  trackingCode: string;
+  status: string;
+  location: string;
+  date: string;
+  time: string;
+  note: string;
+  proofOfDelivery?: string | undefined;
+}
+
+export interface ShipmentMeta {
+  customerId?: string | undefined;
+  customerName?: string | undefined;
+  description?: string | undefined;
+  notes?: string | undefined;
+  documentName?: string | undefined;
+  proofOfDelivery?: string | undefined;
+}
+
+export interface CustomerRecord {
+  id: string;
+  customerCode: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  registeredAt: string;
+  status: "active" | "suspended";
+  notes: string;
+}
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+
+export interface PaymentRecord {
+  id: string;
+  reference: string;
+  customerId: string;
+  customerName: string;
+  trackingCode: string;
+  amount: number;
+  currency: string;
+  status: PaymentStatus;
+  method: string;
+  createdAt: string;
+  verifiedAt?: string | undefined;
+  note: string;
+}
+
+export interface NotificationRecord {
+  id: string;
+  type: string;
+  recipient: string;
+  channel: "email" | "dashboard" | "sms" | "whatsapp";
+  subject: string;
+  message: string;
+  sentAt: string;
+}
+
+export interface ActivityLogEntry {
+  id: string;
+  timestamp: string;
+  actor: string;
+  category:
+    | "auth"
+    | "shipment"
+    | "tracking"
+    | "customer"
+    | "payment"
+    | "content"
+    | "support"
+    | "settings";
+  action: string;
+  details: string;
+}
+
+export interface HeroSlideConfig {
+  id: string;
+  intro: string;
+  headline: string;
+  image: string;
+  alt: string;
+  text: string;
+}
+
+export interface ServiceConfig {
+  id: string;
+  name: string;
+  icon: string;
+  image: string;
+  text: string;
+  enabled: boolean;
+}
+
+export interface SiteContentConfig {
+  companyName: string;
+  websiteTitle: string;
+  websiteDescription: string;
+  logoUrl: string;
+  announcement: string;
+  heroVisible: boolean;
+  heroAutoRotate: boolean;
+  heroActiveSlide: number;
+  trackingButtonText: string;
+  slides: HeroSlideConfig[];
+  aboutEyebrow: string;
+  aboutHeadline: string;
+  aboutParagraph1: string;
+  aboutParagraph2: string;
+  whyEyebrow: string;
+  whyHeadline: string;
+  footerTagline: string;
+  socialLinks: {
+    facebook: string;
+    instagram: string;
+    linkedin: string;
+  };
+  services: ServiceConfig[];
+  faqs: { id: string; question: string; answer: string }[];
+  supportWelcome: string;
+  supportQuickReplies: string[];
+  liveChatEnabled: boolean;
+  currency: string;
+  timezone: string;
+  dateFormat: string;
+  useAutoStats: boolean;
+  sessionTimeoutMinutes: number;
+  notifyOnNewShipment: boolean;
+  notifyOnInquiry: boolean;
+  publishedAt?: string;
+}
+
+export interface AdminStoreState {
+  customers: CustomerRecord[];
+  payments: PaymentRecord[];
+  trackingEvents: TrackingEvent[];
+  shipmentMeta: Record<string, ShipmentMeta>;
+  resolvedInquiries: string[];
+  notifications: NotificationRecord[];
+  activityLogs: ActivityLogEntry[];
+  draftContent: SiteContentConfig;
+  publishedContent: SiteContentConfig;
+}
+
+export const defaultSiteContent: SiteContentConfig = {
+  companyName: "OPUS EXPRESS DELIVERY",
+  websiteTitle: "OPUS EXPRESS DELIVERY — International courier & logistics",
+  websiteDescription:
+    "Reliable international parcel delivery, express shipping and logistics. Track your shipment with OPUS EXPRESS DELIVERY.",
+  logoUrl: "",
+  announcement: "",
+  heroVisible: true,
+  heroAutoRotate: true,
+  heroActiveSlide: 0,
+  trackingButtonText: "Track",
+  slides: [
+    {
+      id: "slide-1",
+      intro: "Door-to-Door & Fleet Logistics",
+      headline: "QUICKLY AND EASILY",
+      image: "/images/air-freight.jpg",
+      alt: "OPUS EXPRESS DELIVERY cargo aircraft on tarmac at dusk",
+      text: "Reliable parcel delivery. Seamless international shipping. We connect people and businesses across the world with secure transportation and dependable service. Your package matters to us — from the first mile to the last.",
+    },
+    {
+      id: "slide-2",
+      intro: "International Maritime Shipping",
+      headline: "OCEAN FREIGHT AT SCALE",
+      image: "/images/ocean-freight.jpg",
+      alt: "OPUS EXPRESS DELIVERY container ship and cargo containers at port",
+      text: "Bring your business closer to the world. From consolidated LCL pallets to full 40ft containers, our ocean freight solutions keep global supply chains moving with confidence.",
+    },
+    {
+      id: "slide-3",
+      intro: "Agile Urban Dispatch",
+      headline: "EXPRESS MOTORCYCLE COURIER",
+      image: "/images/motorcycle-courier.jpg",
+      alt: "OPUS EXPRESS DELIVERY motorcycle courier riding through the city",
+      text: "Beat city traffic with dedicated same-day motorcycle couriers—engineered for urgent parcels, legal documents, and rapid door-to-door handoffs.",
+    },
+  ],
+  aboutEyebrow: "A world of possibilities",
+  aboutHeadline: "More than a parcel. A promise delivered.",
+  aboutParagraph1:
+    "Behind every package is something that matters. A business opportunity. A thoughtful gift. A connection across continents. At OPUS EXPRESS DELIVERY, we treat every shipment with the care it deserves.",
+  aboutParagraph2:
+    "We bring together professional logistics management, secure transportation, and personal service to move your world forward.",
+  whyEyebrow: "The OPUS difference",
+  whyHeadline: "Confidence in every delivery.",
+  footerTagline:
+    "Bringing people and businesses closer. Reliable parcel delivery and logistics, across borders and around the world.",
+  socialLinks: {
+    facebook: "",
+    instagram: "",
+    linkedin: "",
+  },
+  services: defaultServices.map((s, idx) => ({
+    id: `svc-${idx + 1}`,
+    name: s.name,
+    icon: s.icon,
+    image: "",
+    text: s.text,
+    enabled: true,
+  })),
+  faqs: [
+    {
+      id: "faq-1",
+      question: "How do I track my shipment?",
+      answer: "Enter your OPUS tracking number on the Track page to view the latest recorded status.",
+    },
+    {
+      id: "faq-2",
+      question: "Do you handle international customs?",
+      answer: "Yes, our logistics team coordinates customs clearance documentation for air and ocean freight.",
+    },
+  ],
+  supportWelcome:
+    "Hi! Welcome to OPUS EXPRESS DELIVERY. Leave your question and email so our team can follow up.",
+  supportQuickReplies: [
+    "Thank you for contacting OPUS EXPRESS DELIVERY. Our team is reviewing your shipment enquiry.",
+    "Your parcel is currently progressing through our network. Please check your tracking code for live updates.",
+  ],
+  liveChatEnabled: false,
+  currency: "USD",
+  timezone: "UTC",
+  dateFormat: "YYYY-MM-DD",
+  useAutoStats: false,
+  sessionTimeoutMinutes: 30,
+  notifyOnNewShipment: true,
+  notifyOnInquiry: true,
+};
+
+const STORE_KEY = "opus_admin_store_v1";
+const PUBLISHED_KEY = "opus_published_site_v1";
+
+export const defaultAdminStore: AdminStoreState = {
+  customers: [],
+  payments: [],
+  trackingEvents: [],
+  shipmentMeta: {},
+  resolvedInquiries: [],
+  notifications: [],
+  activityLogs: [],
+  draftContent: defaultSiteContent,
+  publishedContent: defaultSiteContent,
+};
+
+export function loadAdminStore(): AdminStoreState {
+  if (typeof window === "undefined") return defaultAdminStore;
+  try {
+    const raw = window.localStorage.getItem(STORE_KEY);
+    if (!raw) return defaultAdminStore;
+    const parsed = JSON.parse(raw) as Partial<AdminStoreState>;
+    return {
+      ...defaultAdminStore,
+      ...parsed,
+      draftContent: { ...defaultSiteContent, ...parsed.draftContent },
+      publishedContent: { ...defaultSiteContent, ...parsed.publishedContent },
+    };
+  } catch {
+    return defaultAdminStore;
+  }
+}
+
+export function saveAdminStore(state: AdminStoreState): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function publishSiteContent(content: SiteContentConfig): SiteContentConfig {
+  const published: SiteContentConfig = {
+    ...content,
+    publishedAt: new Date().toISOString(),
+  };
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(PUBLISHED_KEY, JSON.stringify(published));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  return published;
+}
+
+export function loadPublishedSiteContent(): SiteContentConfig {
+  if (typeof window === "undefined") return defaultSiteContent;
+  try {
+    const raw = window.localStorage.getItem(PUBLISHED_KEY);
+    if (!raw) return defaultSiteContent;
+    return { ...defaultSiteContent, ...(JSON.parse(raw) as Partial<SiteContentConfig>) };
+  } catch {
+    return defaultSiteContent;
+  }
+}
+
+export function generateTrackingCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let code = "OPUS-";
+  for (let i = 0; i < 8; i++) {
+    code += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return code;
+}
+
+export function generateCustomerCode(): string {
+  const num = Math.floor(100000 + Math.random() * 900000);
+  return `CUST-${num}`;
+}
+
+export function generatePaymentReference(): string {
+  const num = Math.floor(10000000 + Math.random() * 90000000);
+  return `PAY-${num}`;
+}
+
+export function makeId(prefix = "id"): string {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
