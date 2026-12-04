@@ -1,8 +1,10 @@
 # OPUS EXPRESS DELIVERY
-- [ ] Build branded responsive homepage, imagery, carousel, and supporting pages.
-- [ ] Connect tracking to private shipment records without fabricated data.
-- [ ] Add validated contact and support requests.
-- [ ] Add protected administration for shipments, statistics and company details.
-- [ ] Verify desktop/mobile and real data round trips.
+
+- [x] Build branded responsive homepage, imagery, carousel, and supporting pages.
+- [x] Connect tracking to private shipment records without fabricated data.
+- [x] Add validated contact and support requests.
+- [x] Add protected administration for shipments, statistics and company details.
+- [x] Verify desktop/mobile, unknown tracking, carousel, and contact submission.
+- [ ] Verify authenticated shipment creation and positive tracking: test-account creation was declined; requires authorized owner sign-in.
 - [x] Review supplied reference screenshot and reproduce the industrial hero composition.
 - [x] Configure verified-email administration for the supplied owner email.

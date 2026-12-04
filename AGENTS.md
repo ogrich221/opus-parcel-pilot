@@ -1,4 +1,5 @@
 <!-- LOVABLE:BEGIN -->
+
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -27,9 +28,11 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
+
 <!-- LOVABLE:END -->
 
 ## Application architecture
+
 - Keep reusable logistics UI in src/components and content pages in TanStack leaf routes; this preserves shared navigation and independent page metadata.
 - Read public settings and exact-code tracking through publishable-client server functions; private shipment lists and staff mutations use authenticated RLS, preventing public enumeration.
 - Store all incoming contact and support messages in the staff inbox, with explicit receipt rather than simulated live-agent replies.
