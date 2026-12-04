@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrackingForm } from "@/components/opus-forms";
 import {
@@ -171,10 +171,16 @@ function Home() {
                 />
               ))}
             </div>
-            <a className="scroll-down" href="#delivery-services">
-              DISCOVER MORE
-              <ArrowDown size={15} />
-            </a>
+            <div className="flex items-center gap-5">
+              <Link to="/admin" className="scroll-down">
+                <ShieldCheck size={14} />
+                ADMIN ACCESS
+              </Link>
+              <a className="scroll-down" href="#delivery-services">
+                DISCOVER MORE
+                <ArrowDown size={15} />
+              </a>
+            </div>
           </div>
         </div>
       </section>

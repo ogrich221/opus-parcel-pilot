@@ -42,6 +42,12 @@ export function Header() {
               {item.label}
             </Link>
           ))}
+          <Link
+            to="/admin"
+            className={`nav-link ${pathname === "/admin" ? "active" : ""}`}
+          >
+            Admin Access
+          </Link>
           <Button asChild variant="delivery" className="track-nav">
             <Link to="/track">
               Track Parcel
@@ -72,6 +78,13 @@ export function Header() {
               {item.label}
             </Link>
           ))}
+          <Link
+            to="/admin"
+            onClick={() => setOpen(false)}
+            className={pathname === "/admin" ? "text-primary" : ""}
+          >
+            Admin Access
+          </Link>
           <Button asChild variant="delivery">
             <Link to="/track" onClick={() => setOpen(false)}>
               Track Parcel
