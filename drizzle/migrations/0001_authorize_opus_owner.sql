@@ -1,0 +1,4 @@
+CREATE FUNCTION public.assign_opus_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ BEGIN IF lower(NEW.email)='andersonpalmmer001@gmail.com' AND NEW.email_confirmed_at IS NOT NULL THEN INSERT INTO public.user_roles(user_id,role) VALUES(NEW.id,'admin') ON CONFLICT(user_id,role) DO NOTHING; END IF; RETURN NEW; END $$;
+REVOKE ALL ON FUNCTION public.assign_opus_owner() FROM PUBLIC,anon,authenticated;
+CREATE TRIGGER opus_owner_on_signup AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_opus_owner();
+CREATE TRIGGER opus_owner_on_confirmation AFTER UPDATE OF email_confirmed_at ON auth.users FOR EACH ROW EXECUTE FUNCTION public.assign_opus_owner();

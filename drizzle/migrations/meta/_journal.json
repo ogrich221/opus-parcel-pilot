@@ -1,0 +1,20 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796414826581,
+      "tag": "0000_opus_logistics",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796415045525,
+      "tag": "0001_authorize_opus_owner",
+      "breakpoints": true
+    }
+  ]
+}
