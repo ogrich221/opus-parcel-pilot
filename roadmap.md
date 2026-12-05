@@ -8,3 +8,4 @@
 - [ ] Verify authenticated shipment creation and positive tracking: test-account creation was declined; requires authorized owner sign-in.
 - [x] Review supplied reference screenshot and reproduce the industrial hero composition.
 - [x] Configure verified-email administration for the supplied owner email.
+- [x] Fix the missing sitemap SEO finding and verify public-page inclusions and private-page exclusions.

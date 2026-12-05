@@ -13,12 +13,15 @@ type Shipment = Database["public"]["Tables"]["shipments"]["Row"];
 type Inquiry = Database["public"]["Tables"]["inquiries"]["Row"];
 
 export const Route = createFileRoute("/admin")({
+  staticData: { sitemap: "exclude-subtree" },
   ssr: false,
-  head: () =>
-    pageHead(
+  head: () => {
+    const head = pageHead(
       "Super Admin Dashboard",
       "Centralized Super Administrator control panel for OPUS EXPRESS DELIVERY.",
-    ),
+    );
+    return { ...head, meta: [...head.meta, { name: "robots", content: "noindex" }] };
+  },
   component: AdminRoute,
 });
 
@@ -117,7 +120,9 @@ function AdminRoute() {
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin + "/reset-password",
     });
-    setMessage(error ? error.message : "If an account exists, a password reset link has been sent.");
+    setMessage(
+      error ? error.message : "If an account exists, a password reset link has been sent.",
+    );
     setBusy(false);
   }
 

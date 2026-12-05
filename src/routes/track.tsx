@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/opus";
 import { PageTitle, TrackSection, AssuranceBand } from "@/components/opus-sections";
 export const Route = createFileRoute("/track")({
+  staticData: { sitemap: true },
   head: () =>
     pageHead(
       "Track your parcel",

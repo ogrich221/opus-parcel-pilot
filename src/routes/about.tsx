@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { pageHead } from "@/lib/opus";
 import { PageTitle, AboutSection, WhySection, StepsSection } from "@/components/opus-sections";
 export const Route = createFileRoute("/about")({
+  staticData: { sitemap: true },
   head: () =>
     pageHead(
       "About us",

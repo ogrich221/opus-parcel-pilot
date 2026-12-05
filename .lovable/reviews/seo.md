@@ -1,8 +1,8 @@
-1 SEO check is failing (8 passing).
+0 SEO checks remain failing; 1 fix awaits rescan (8 passing).
 
 | Finding | Level | State |
 | --- | --- | --- |
-| Add a sitemap | low | failing |
+| Add a sitemap | low | fixed |
 | Home page is reachable | low | passing |
 | AI assistants can see your site as markdown | low | passing |
 | Search engines see your fully-rendered pages | low | passing |

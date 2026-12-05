@@ -37,3 +37,4 @@ use the editor.
 - Restrict direct company_settings table access to admin RLS and serve public site settings through a server function; read exact-code tracking through publishable-client server functions, while private shipment lists and staff mutations use authenticated RLS.
 - Store all incoming contact and support messages in the staff inbox, with explicit receipt rather than simulated live-agent replies.
 - Store staff privileges only in user_roles, assigned out of band; account registration never grants administration.
+- Derive sitemap URLs from the router using required staticData.sitemap decisions; exclude staff and account-recovery pages and omit lastmod without authoritative content timestamps so search discovery stays accurate.

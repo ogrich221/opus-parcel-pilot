@@ -5,12 +5,15 @@ import { Button } from "@/components/ui/button";
 import { PageTitle } from "@/components/opus-sections";
 import { pageHead } from "@/lib/opus";
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   ssr: false,
-  head: () =>
-    pageHead(
+  head: () => {
+    const head = pageHead(
       "Reset password",
       "Securely update your OPUS EXPRESS DELIVERY staff account password.",
-    ),
+    );
+    return { ...head, meta: [...head.meta, { name: "robots", content: "noindex" }] };
+  },
   component: Reset,
 });
 function Reset() {

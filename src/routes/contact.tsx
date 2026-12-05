@@ -9,6 +9,7 @@ const options = queryOptions({
   staleTime: 60000,
 });
 export const Route = createFileRoute("/contact")({
+  staticData: { sitemap: true },
   loader: ({ context }) => context.queryClient.ensureQueryData(options),
   head: () =>
     pageHead(
