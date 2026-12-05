@@ -34,6 +34,6 @@ use the editor.
 ## Application architecture
 
 - Keep reusable logistics UI in src/components and content pages in TanStack leaf routes; this preserves shared navigation and independent page metadata.
-- Read public settings and exact-code tracking through publishable-client server functions; private shipment lists and staff mutations use authenticated RLS, preventing public enumeration.
+- Restrict direct company_settings table access to admin RLS and serve public site settings through a server function; read exact-code tracking through publishable-client server functions, while private shipment lists and staff mutations use authenticated RLS.
 - Store all incoming contact and support messages in the staff inbox, with explicit receipt rather than simulated live-agent replies.
 - Store staff privileges only in user_roles, assigned out of band; account registration never grants administration.

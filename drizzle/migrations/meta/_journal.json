@@ -15,6 +15,13 @@
       "when": 1796415045525,
       "tag": "0001_authorize_opus_owner",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796460784196,
+      "tag": "0002_restrict_company_settings_rls",
+      "breakpoints": true
     }
   ]
 }
