@@ -246,28 +246,30 @@ export function AdminDashboard({
             >
               <Menu size={18} />
             </button>
-            <div className="adm-btn-row" aria-label="Dashboard history navigation">
-              <button
-                type="button"
-                className="adm-icon-btn"
-                aria-label="Back"
-                title="Back"
-                disabled={historyIdx <= 0}
-                onClick={goBackTab}
-              >
-                <ArrowLeft size={15} />
-              </button>
-              <button
-                type="button"
-                className="adm-icon-btn"
-                aria-label="Forward"
-                title="Forward"
-                disabled={historyIdx >= tabHistory.length - 1}
-                onClick={goForwardTab}
-              >
-                <ArrowRight size={15} />
-              </button>
-            </div>
+            {tabHistory.length > 1 && (
+              <div className="adm-btn-row" aria-label="Dashboard history navigation">
+                <button
+                  type="button"
+                  className="adm-icon-btn"
+                  aria-label="Back"
+                  title="Back"
+                  disabled={historyIdx <= 0}
+                  onClick={goBackTab}
+                >
+                  <ArrowLeft size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="adm-icon-btn"
+                  aria-label="Forward"
+                  title="Forward"
+                  disabled={historyIdx >= tabHistory.length - 1}
+                  onClick={goForwardTab}
+                >
+                  <ArrowRight size={15} />
+                </button>
+              </div>
+            )}
             <h1>{currentTitle}</h1>
           </div>
 

@@ -15,6 +15,69 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { Button } from "./ui/button";
+export function BrandLoader({
+  label = "Loading…",
+  light = false,
+}: {
+  label?: string;
+  light?: boolean;
+}) {
+  return (
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 16,
+        background: light ? "#f5f6f8" : "var(--background, #1c1e22)",
+        color: light ? "#17191b" : "#ffffff",
+        padding: 24,
+      }}
+      role="status"
+      aria-live="polite"
+    >
+      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <svg
+          style={{ width: 48, height: 36, color: "#e52b32" }}
+          viewBox="0 0 65 50"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path d="M5 23 41 5 59 10 31 23 49 25 27 38 8 35 30 24Z" />
+          <path d="m0 29 15 1 13 7-13 7Z" />
+          <path d="m38 36 22-12 5 4-23 13Z" />
+        </svg>
+        <div style={{ lineHeight: 1 }}>
+          <strong
+            style={{
+              display: "block",
+              fontFamily: '"Barlow Condensed", Arial, sans-serif',
+              fontSize: 32,
+              letterSpacing: "0.02em",
+            }}
+          >
+            OPUS<span style={{ color: "#e52b32" }}>.</span>
+          </strong>
+          <small
+            style={{
+              display: "block",
+              fontSize: 10,
+              letterSpacing: "0.22em",
+              opacity: 0.72,
+              marginTop: 3,
+            }}
+          >
+            EXPRESS DELIVERY
+          </small>
+        </div>
+      </div>
+      <p style={{ margin: 0, fontSize: 13, opacity: 0.75 }}>{label}</p>
+    </div>
+  );
+}
+
 export function Logo() {
   return (
     <Link to="/" className="brand" aria-label="OPUS EXPRESS DELIVERY home">
@@ -46,28 +109,30 @@ export function Header() {
       <div className="container header-inner">
         <div className="flex items-center gap-2">
           <Logo />
-          <div className="flex items-center gap-1 ml-2" aria-label="History navigation">
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Go back"
-              title="Back"
-              onClick={() => window.history.back()}
-            >
-              <ArrowLeft size={16} />
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label="Go forward"
-              title="Forward"
-              onClick={() => window.history.forward()}
-            >
-              <ArrowRight size={16} />
-            </Button>
-          </div>
+          {pathname !== "/" && (
+            <div className="flex items-center gap-1 ml-2" aria-label="History navigation">
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Go back"
+                title="Back"
+                onClick={() => window.history.back()}
+              >
+                <ArrowLeft size={16} />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label="Go forward"
+                title="Forward"
+                onClick={() => window.history.forward()}
+              >
+                <ArrowRight size={16} />
+              </Button>
+            </div>
+          )}
         </div>
         <nav className="desktop-nav" aria-label="Main navigation">
           {nav.map((item) => (

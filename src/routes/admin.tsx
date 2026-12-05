@@ -6,6 +6,7 @@ import { lovable } from "@/integrations/lovable";
 import type { Database } from "@/integrations/supabase/types";
 import { AdminLogin } from "@/components/admin/AdminLogin";
 import { AdminDashboard } from "@/components/admin/AdminDashboard";
+import { BrandLoader } from "@/components/opus-shell";
 import "@/styles/admin.css";
 
 type Settings = Database["public"]["Tables"]["company_settings"]["Row"];
@@ -169,13 +170,7 @@ function AdminRoute() {
   }
 
   if (loading) {
-    return (
-      <div className="adm-login-shell">
-        <div className="adm-login-card" style={{ textAlign: "center" }}>
-          <p style={{ margin: 0, color: "#64748b" }}>Verifying administrator session…</p>
-        </div>
-      </div>
-    );
+    return <BrandLoader light label="Verifying administrator session…" />;
   }
 
   if (!signed || !isAdmin) {
