@@ -71,6 +71,7 @@ export function ShipmentsView({
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
   const [docName, setDocName] = useState("");
+  const [arrivalPct, setArrivalPct] = useState<number>(25);
 
   function startEdit(s: Shipment) {
     const meta = store.shipmentMeta[s.tracking_code] ?? {};
@@ -85,6 +86,7 @@ export function ShipmentsView({
     setDescription(meta.description ?? "");
     setNotes(meta.notes ?? "");
     setDocName(meta.documentName ?? "");
+    setArrivalPct(meta.arrivalPercentage ?? 25);
   }
 
   function clearForm() {
@@ -99,6 +101,7 @@ export function ShipmentsView({
     setDescription("");
     setNotes("");
     setDocName("");
+    setArrivalPct(25);
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -142,6 +145,7 @@ export function ShipmentsView({
           description: description.trim(),
           notes: notes.trim(),
           documentName: docName.trim(),
+          arrivalPercentage: arrivalPct,
         },
       },
       trackingEvents: [
@@ -377,6 +381,16 @@ export function ShipmentsView({
               </select>
             </label>
           </div>
+          <label className="adm-field">
+            <span>Shipment Progress ({arrivalPct}%)</span>
+            <input
+              type="range"
+              min={0}
+              max={100}
+              value={arrivalPct}
+              onChange={(e) => setArrivalPct(Number(e.target.value))}
+            />
+          </label>
           <label className="adm-field">
             <span>Description</span>
             <input
@@ -969,6 +983,11 @@ export function CustomersView({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [company, setCompany] = useState("");
+  const [country, setCountry] = useState("");
+  const [city, setCity] = useState("");
+  const [address, setAddress] = useState("");
+  const [status, setStatus] = useState<CustomerRecord["status"]>("active");
   const [notes, setNotes] = useState("");
 
   function startEdit(c: CustomerRecord) {
@@ -976,6 +995,11 @@ export function CustomersView({
     setFullName(c.fullName);
     setEmail(c.email);
     setPhone(c.phone);
+    setCompany(c.company ?? "");
+    setCountry(c.country ?? "");
+    setCity(c.city ?? "");
+    setAddress(c.address ?? "");
+    setStatus(c.status);
     setNotes(c.notes);
   }
 
@@ -984,6 +1008,11 @@ export function CustomersView({
     setFullName("");
     setEmail("");
     setPhone("");
+    setCompany("");
+    setCountry("");
+    setCity("");
+    setAddress("");
+    setStatus("active");
     setNotes("");
   }
 
@@ -994,7 +1023,20 @@ export function CustomersView({
         (prev) => ({
           ...prev,
           customers: prev.customers.map((c) =>
-            c.id === editing.id ? { ...c, fullName, email, phone, notes } : c,
+            c.id === editing.id
+              ? {
+                  ...c,
+                  fullName: fullName.trim(),
+                  email: email.trim(),
+                  phone: phone.trim(),
+                  company: company.trim() || undefined,
+                  country: country.trim() || undefined,
+                  city: city.trim() || undefined,
+                  address: address.trim() || undefined,
+                  status,
+                  notes: notes.trim(),
+                }
+              : c,
           ),
         }),
         "Customer profile updated.",
@@ -1007,8 +1049,12 @@ export function CustomersView({
         fullName: fullName.trim(),
         email: email.trim(),
         phone: phone.trim(),
+        company: company.trim() || undefined,
+        country: country.trim() || undefined,
+        city: city.trim() || undefined,
+        address: address.trim() || undefined,
         registeredAt: new Date().toISOString(),
-        status: "active",
+        status,
         notes: notes.trim(),
       };
       onUpdateStore(
@@ -1250,6 +1296,53 @@ export function CustomersView({
               onChange={(e) => setPhone(e.target.value)}
             />
           </label>
+          <div className="adm-form-grid">
+            <label className="adm-field">
+              <span>Company</span>
+              <input
+                placeholder="Acme Logistics"
+                value={company}
+                onChange={(e) => setCompany(e.target.value)}
+              />
+            </label>
+            <label className="adm-field">
+              <span>Account Status</span>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as CustomerRecord["status"])}
+              >
+                <option value="pending">Pending Approval</option>
+                <option value="active">Active (Approved)</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </label>
+          </div>
+          <div className="adm-form-grid">
+            <label className="adm-field">
+              <span>Country</span>
+              <input
+                placeholder="United States"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+              />
+            </label>
+            <label className="adm-field">
+              <span>City</span>
+              <input
+                placeholder="New York"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+              />
+            </label>
+          </div>
+          <label className="adm-field">
+            <span>Street Address</span>
+            <input
+              placeholder="350 Fifth Avenue, Suite 400"
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+            />
+          </label>
           <label className="adm-field">
             <span>Account Notes</span>
             <textarea
@@ -1280,6 +1373,17 @@ export function CustomersView({
             <p>
               <strong>Email:</strong> {viewing.email} · <strong>Phone:</strong> {viewing.phone}
             </p>
+            {(viewing.company || viewing.country || viewing.city || viewing.address) && (
+              <p>
+                {viewing.company && (
+                  <>
+                    <strong>Company:</strong> {viewing.company} ·{" "}
+                  </>
+                )}
+                <strong>Address:</strong>{" "}
+                {[viewing.address, viewing.city, viewing.country].filter(Boolean).join(", ")}
+              </p>
+            )}
             <p>
               <strong>Registered:</strong> {new Date(viewing.registeredAt).toLocaleString()}
             </p>
