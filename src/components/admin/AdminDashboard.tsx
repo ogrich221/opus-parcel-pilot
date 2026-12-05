@@ -19,6 +19,8 @@ import {
   Menu,
   X,
   ExternalLink,
+  ArrowLeft,
+  ArrowRight,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import {
@@ -85,7 +87,25 @@ export function AdminDashboard({
   onReloadDb,
   onSignOut,
 }: AdminDashboardProps) {
-  const [tab, setTab] = useState<string>("overview");
+  const [tabHistory, setTabHistory] = useState<string[]>(["overview"]);
+  const [historyIdx, setHistoryIdx] = useState<number>(0);
+  const tab = tabHistory[historyIdx] ?? "overview";
+
+  function navigateTab(nextTab: string) {
+    if (nextTab === tab) return;
+    const sliced = tabHistory.slice(0, historyIdx + 1);
+    setTabHistory([...sliced, nextTab]);
+    setHistoryIdx(sliced.length);
+  }
+
+  function goBackTab() {
+    if (historyIdx > 0) setHistoryIdx(historyIdx - 1);
+  }
+
+  function goForwardTab() {
+    if (historyIdx < tabHistory.length - 1) setHistoryIdx(historyIdx + 1);
+  }
+
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [globalSearch, setGlobalSearch] = useState("");
@@ -190,7 +210,7 @@ export function AdminDashboard({
               type="button"
               className={`adm-nav-item ${tab === item.id ? "active" : ""}`}
               onClick={() => {
-                setTab(item.id);
+                navigateTab(item.id);
                 setSidebarOpen(false);
               }}
             >
@@ -226,6 +246,28 @@ export function AdminDashboard({
             >
               <Menu size={18} />
             </button>
+            <div className="adm-btn-row" aria-label="Dashboard history navigation">
+              <button
+                type="button"
+                className="adm-icon-btn"
+                aria-label="Back"
+                title="Back"
+                disabled={historyIdx <= 0}
+                onClick={goBackTab}
+              >
+                <ArrowLeft size={15} />
+              </button>
+              <button
+                type="button"
+                className="adm-icon-btn"
+                aria-label="Forward"
+                title="Forward"
+                disabled={historyIdx >= tabHistory.length - 1}
+                onClick={goForwardTab}
+              >
+                <ArrowRight size={15} />
+              </button>
+            </div>
             <h1>{currentTitle}</h1>
           </div>
 
@@ -243,7 +285,7 @@ export function AdminDashboard({
               type="button"
               className="adm-icon-btn"
               aria-label="Notifications"
-              onClick={() => setTab("support")}
+              onClick={() => navigateTab("support")}
             >
               <Bell size={17} />
               {unresolvedInquiries > 0 && (
@@ -269,7 +311,7 @@ export function AdminDashboard({
                   <button
                     type="button"
                     onClick={() => {
-                      setTab("settings");
+                      navigateTab("settings");
                       setProfileOpen(false);
                     }}
                   >
@@ -278,7 +320,7 @@ export function AdminDashboard({
                   <button
                     type="button"
                     onClick={() => {
-                      setTab("logs");
+                      navigateTab("logs");
                       setProfileOpen(false);
                     }}
                   >
@@ -313,7 +355,7 @@ export function AdminDashboard({
           )}
 
           {tab === "overview" && (
-            <AdminOverview shipments={shipments} store={store} onNavigate={setTab} />
+            <AdminOverview shipments={shipments} store={store} onNavigate={navigateTab} />
           )}
           {tab === "shipments" && (
             <ShipmentsView

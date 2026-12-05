@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowRight, Menu, X, Facebook, Instagram, Linkedin } from "lucide-react";
+import { ArrowLeft, ArrowRight, Menu, X, Facebook, Instagram, Linkedin } from "lucide-react";
 import { Button } from "./ui/button";
 export function Logo() {
   return (
@@ -31,7 +31,31 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <Logo />
+        <div className="flex items-center gap-2">
+          <Logo />
+          <div className="flex items-center gap-1 ml-2" aria-label="History navigation">
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Go back"
+              title="Back"
+              onClick={() => window.history.back()}
+            >
+              <ArrowLeft size={16} />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              aria-label="Go forward"
+              title="Forward"
+              onClick={() => window.history.forward()}
+            >
+              <ArrowRight size={16} />
+            </Button>
+          </div>
+        </div>
         <nav className="desktop-nav" aria-label="Main navigation">
           {nav.map((item) => (
             <Link
