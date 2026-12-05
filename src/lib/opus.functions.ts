@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import { defaultSettings, inquirySchema, trackingSchema } from "./opus";
+import { ACCOUNT_REG_PREFIX, parseCustomerFromInquiry } from "./admin-store";
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   const url = process.env["SUPABASE_URL"];
@@ -64,4 +66,76 @@ export const sendInquiry = createServerFn({ method: "POST" })
     const { error } = await publicClient().from("inquiries").insert(data);
     if (error) throw new Error("Your message could not be sent. Please try again.");
     return { success: true };
+  });
+
+const registerAccountSchema = z.object({
+  fullName: z.string().trim().min(2).max(100),
+  email: z.email().max(254),
+  phone: z.string().trim().min(3).max(50),
+  company: z.string().trim().max(100).optional(),
+  country: z.string().trim().min(2).max(100),
+  city: z.string().trim().min(2).max(100),
+  address: z.string().trim().min(2).max(200),
+  customerCode: z.string().trim().min(4).max(30),
+  passwordHash: z.string().trim().min(4).max(100),
+  registeredAt: z.string(),
+});
+
+export const registerCustomerAccount = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => registerAccountSchema.parse(input))
+  .handler(async ({ data }) => {
+    try {
+      const payload = JSON.stringify({
+        customerCode: data.customerCode,
+        phone: data.phone,
+        company: data.company || "",
+        country: data.country,
+        city: data.city,
+        address: data.address,
+        passwordHash: data.passwordHash,
+        registeredAt: data.registeredAt,
+        status: "pending",
+      });
+      const message = `${ACCOUNT_REG_PREFIX}${payload}`.slice(0, 3000);
+      const { error } = await publicClient().from("inquiries").insert({
+        name: data.fullName,
+        email: data.email.toLowerCase(),
+        kind: "support",
+        message,
+      });
+      if (error) return { synced: false };
+      return { synced: true };
+    } catch {
+      return { synced: false };
+    }
+  });
+
+const authCustomerSchema = z.object({
+  email: z.email().max(254),
+  passwordHash: z.string().trim().min(4).max(100),
+});
+
+export const authenticateCustomerAccount = createServerFn({ method: "POST" })
+  .inputValidator((input: unknown) => authCustomerSchema.parse(input))
+  .handler(async ({ data }) => {
+    if (!process.env["SUPABASE_SERVICE_ROLE_KEY"]) return null;
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: rows, error } = await supabaseAdmin
+        .from("inquiries")
+        .select("*")
+        .eq("email", data.email.trim().toLowerCase())
+        .order("created_at", { ascending: false })
+        .limit(20);
+      if (error || !rows) return null;
+      for (const row of rows) {
+        const customer = parseCustomerFromInquiry(row);
+        if (customer && customer.passwordHash === data.passwordHash) {
+          return customer;
+        }
+      }
+      return null;
+    } catch {
+      return null;
+    }
   });

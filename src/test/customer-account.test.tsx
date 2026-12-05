@@ -1,7 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CustomerAccountModal } from "@/components/CustomerAccountModal";
-import { loadAdminStore, registerPendingCustomer, saveAdminStore } from "@/lib/admin-store";
+import {
+  ACCOUNT_REG_PREFIX,
+  loadAdminStore,
+  mergeRegisteredCustomers,
+  registerPendingCustomer,
+  saveAdminStore,
+  serializeCustomerApprovalReply,
+} from "@/lib/admin-store";
 
 describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
   beforeEach(() => {
@@ -169,5 +176,46 @@ describe("Login redirect to user profile", () => {
 
     expect(onAuthenticated).toHaveBeenCalledTimes(1);
     expect(onAuthenticated.mock.calls[0]?.[0]?.email).toBe("clara@example.com");
+  });
+});
+
+describe("Cross-device Supabase account registration sync", () => {
+  it("merges [OPUS_ACCOUNT_REG] inquiry rows into admin customers as pending and reflects admin approval", () => {
+    const row = {
+      id: "uuid-123",
+      name: "Dana Scully",
+      email: "dana@example.com",
+      kind: "support",
+      message: `${ACCOUNT_REG_PREFIX}${JSON.stringify({
+        customerCode: "CUST-901234",
+        phone: "+1 555 019 9999",
+        company: "FBI",
+        country: "USA",
+        city: "Washington",
+        address: "935 Pennsylvania Ave",
+        passwordHash: "opus_v1_abc",
+        registeredAt: "2026-12-05T10:00:00.000Z",
+        status: "pending",
+      })}`,
+      reply: "",
+      created_at: "2026-12-05T10:00:00.000Z",
+    };
+
+    const mergedPending = mergeRegisteredCustomers([], [row]);
+    expect(mergedPending).toHaveLength(1);
+    expect(mergedPending[0]?.status).toBe("pending");
+    expect(mergedPending[0]?.fullName).toBe("Dana Scully");
+    expect(mergedPending[0]?.id).toBe("inq-uuid-123");
+
+    const approvedRow = {
+      ...row,
+      reply: serializeCustomerApprovalReply({
+        ...mergedPending[0]!,
+        status: "active",
+      }),
+    };
+    const mergedApproved = mergeRegisteredCustomers(mergedPending, [approvedRow]);
+    expect(mergedApproved).toHaveLength(1);
+    expect(mergedApproved[0]?.status).toBe("active");
   });
 });

@@ -24,7 +24,9 @@ import {
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import {
+  isAccountRegistrationInquiry,
   loadAdminStore,
+  mergeRegisteredCustomers,
   saveAdminStore,
   makeId,
   type AdminStoreState,
@@ -171,8 +173,33 @@ export function AdminDashboard({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store.publishedContent.sessionTimeoutMinutes]);
 
+  // Merge Supabase account registrations + localStorage updates across tabs
+  useEffect(() => {
+    const syncCustomers = () => {
+      const latestLocal = loadAdminStore();
+      const merged = mergeRegisteredCustomers(latestLocal.customers, inquiries);
+      setStore((prev) => {
+        const next: AdminStoreState = {
+          ...prev,
+          customers: mergeRegisteredCustomers(merged, inquiries),
+        };
+        saveAdminStore(next);
+        return next;
+      });
+    };
+
+    syncCustomers();
+    window.addEventListener("storage", syncCustomers);
+    window.addEventListener("focus", syncCustomers);
+    return () => {
+      window.removeEventListener("storage", syncCustomers);
+      window.removeEventListener("focus", syncCustomers);
+    };
+  }, [inquiries]);
+
   const currentTitle = NAV_ITEMS.find((n) => n.id === tab)?.label ?? "Dashboard";
-  const unresolvedInquiries = inquiries.filter(
+  const supportInquiries = inquiries.filter((i) => !isAccountRegistrationInquiry(i));
+  const unresolvedInquiries = supportInquiries.filter(
     (i) => !store.resolvedInquiries.includes(i.id),
   ).length;
 
@@ -459,7 +486,7 @@ export function AdminDashboard({
           )}
           {tab === "support" && (
             <SupportView
-              inquiries={inquiries}
+              inquiries={supportInquiries}
               settings={settings}
               store={store}
               onUpdateStore={updateStore}

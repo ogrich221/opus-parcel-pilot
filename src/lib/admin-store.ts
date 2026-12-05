@@ -485,3 +485,125 @@ export function updateCustomerProfile(
   saveAdminStore({ ...store, customers });
   return updated;
 }
+
+export interface RegistrationInquiryRow {
+  id: string;
+  name: string;
+  email: string;
+  kind: string;
+  message: string;
+  reply: string;
+  created_at: string;
+}
+
+export function serializeCustomerApprovalReply(c: CustomerRecord): string {
+  return JSON.stringify({
+    status: c.status,
+    fullName: c.fullName,
+    phone: c.phone,
+    company: c.company ?? "",
+    country: c.country ?? "",
+    city: c.city ?? "",
+    address: c.address ?? "",
+    notes: c.notes,
+  });
+}
+
+export const ACCOUNT_REG_PREFIX = "[OPUS_ACCOUNT_REG]";
+
+export function isAccountRegistrationInquiry(row: { message: string }): boolean {
+  return row.message.startsWith(ACCOUNT_REG_PREFIX);
+}
+
+export function parseCustomerFromInquiry(row: RegistrationInquiryRow): CustomerRecord | null {
+  if (!isAccountRegistrationInquiry(row)) return null;
+  try {
+    const rawJson = row.message.slice(ACCOUNT_REG_PREFIX.length);
+    const payload = JSON.parse(rawJson) as Partial<{
+      customerCode: string;
+      phone: string;
+      company: string;
+      country: string;
+      city: string;
+      address: string;
+      passwordHash: string;
+      registeredAt: string;
+      status: CustomerRecord["status"];
+    }>;
+
+    let override: Partial<{
+      status: CustomerRecord["status"];
+      fullName: string;
+      phone: string;
+      company: string;
+      country: string;
+      city: string;
+      address: string;
+      notes: string;
+    }> = {};
+
+    if (row.reply && row.reply.trim().startsWith("{")) {
+      try {
+        override = JSON.parse(row.reply) as typeof override;
+      } catch {
+        // Ignore malformed reply JSON
+      }
+    }
+
+    return {
+      id: `inq-${row.id}`,
+      customerCode: payload.customerCode || generateCustomerCode(),
+      fullName: override.fullName || row.name,
+      email: row.email.trim().toLowerCase(),
+      phone: override.phone || payload.phone || "",
+      company: (override.company ?? payload.company) || undefined,
+      country: (override.country ?? payload.country) || undefined,
+      city: (override.city ?? payload.city) || undefined,
+      address: (override.address ?? payload.address) || undefined,
+      passwordHash: payload.passwordHash,
+      registeredAt: payload.registeredAt || row.created_at,
+      status: override.status || payload.status || "pending",
+      notes:
+        override.notes ??
+        "Self-registered via homepage; awaiting administrator approval.",
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function mergeRegisteredCustomers(
+  localCustomers: CustomerRecord[],
+  inquiries: RegistrationInquiryRow[],
+): CustomerRecord[] {
+  const byEmail = new Map<string, CustomerRecord>();
+  for (const c of localCustomers) {
+    byEmail.set(c.email.trim().toLowerCase(), c);
+  }
+  for (const row of inquiries) {
+    const parsed = parseCustomerFromInquiry(row);
+    if (!parsed) continue;
+    const key = parsed.email.trim().toLowerCase();
+    const existing = byEmail.get(key);
+    if (!existing) {
+      byEmail.set(key, parsed);
+    } else {
+      // Keep Supabase inquiry id linkage and any admin approval/override from reply
+      byEmail.set(key, {
+        ...existing,
+        id: existing.id.startsWith("inq-") ? existing.id : parsed.id,
+        status: row.reply?.trim().startsWith("{") ? parsed.status : existing.status,
+        fullName: row.reply?.trim().startsWith("{") ? parsed.fullName : existing.fullName,
+        phone: row.reply?.trim().startsWith("{") ? parsed.phone : existing.phone,
+        company: row.reply?.trim().startsWith("{") ? parsed.company : existing.company,
+        country: row.reply?.trim().startsWith("{") ? parsed.country : existing.country,
+        city: row.reply?.trim().startsWith("{") ? parsed.city : existing.city,
+        address: row.reply?.trim().startsWith("{") ? parsed.address : existing.address,
+        notes: row.reply?.trim().startsWith("{") ? parsed.notes : existing.notes,
+      });
+    }
+  }
+  return Array.from(byEmail.values()).sort(
+    (a, b) => new Date(b.registeredAt).getTime() - new Date(a.registeredAt).getTime(),
+  );
+}

@@ -21,6 +21,7 @@ import {
   generateCustomerCode,
   generatePaymentReference,
   makeId,
+  serializeCustomerApprovalReply,
   type AdminStoreState,
   type CustomerRecord,
   type PaymentRecord,
@@ -1016,31 +1017,38 @@ export function CustomersView({
     setNotes("");
   }
 
+  async function syncCustomerToSupabase(customer: CustomerRecord) {
+    if (!customer.id.startsWith("inq-")) return;
+    const inquiryId = customer.id.slice(4);
+    await supabase
+      .from("inquiries")
+      .update({ reply: serializeCustomerApprovalReply(customer) })
+      .eq("id", inquiryId);
+  }
+
   function handleSave(e: FormEvent) {
     e.preventDefault();
     if (editing) {
+      const updatedCustomer: CustomerRecord = {
+        ...editing,
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim(),
+        company: company.trim() || undefined,
+        country: country.trim() || undefined,
+        city: city.trim() || undefined,
+        address: address.trim() || undefined,
+        status,
+        notes: notes.trim(),
+      };
       onUpdateStore(
         (prev) => ({
           ...prev,
-          customers: prev.customers.map((c) =>
-            c.id === editing.id
-              ? {
-                  ...c,
-                  fullName: fullName.trim(),
-                  email: email.trim(),
-                  phone: phone.trim(),
-                  company: company.trim() || undefined,
-                  country: country.trim() || undefined,
-                  city: city.trim() || undefined,
-                  address: address.trim() || undefined,
-                  status,
-                  notes: notes.trim(),
-                }
-              : c,
-          ),
+          customers: prev.customers.map((c) => (c.id === editing.id ? updatedCustomer : c)),
         }),
         "Customer profile updated.",
       );
+      void syncCustomerToSupabase(updatedCustomer);
       onLog("customer", "Updated customer", `${fullName} (${editing.customerCode})`);
     } else {
       const next: CustomerRecord = {
@@ -1069,15 +1077,15 @@ export function CustomersView({
   function toggleStatus(c: CustomerRecord) {
     const nextStatus = c.status === "active" ? "suspended" : "active";
     const actionLabel = c.status === "pending" ? "approved" : nextStatus;
+    const updatedCustomer: CustomerRecord = { ...c, status: nextStatus };
     onUpdateStore(
       (prev) => ({
         ...prev,
-        customers: prev.customers.map((item) =>
-          item.id === c.id ? { ...item, status: nextStatus } : item,
-        ),
+        customers: prev.customers.map((item) => (item.id === c.id ? updatedCustomer : item)),
       }),
       `Customer ${c.fullName} is now ${actionLabel}.`,
     );
+    void syncCustomerToSupabase(updatedCustomer);
     onLog("customer", `Customer ${actionLabel}`, `${c.fullName} (${c.customerCode})`);
   }
 

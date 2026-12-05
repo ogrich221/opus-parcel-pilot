@@ -12,10 +12,17 @@ import {
 } from "lucide-react";
 import {
   authenticateCustomer,
+  hashCustomerPassword,
+  loadAdminStore,
   registerPendingCustomer,
+  saveAdminStore,
   setSignedInCustomer,
   type CustomerRecord,
 } from "@/lib/admin-store";
+import {
+  authenticateCustomerAccount,
+  registerCustomerAccount,
+} from "@/lib/opus.functions";
 import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/opus";
 
 interface CustomerAccountModalProps {
@@ -89,7 +96,7 @@ export function CustomerAccountModal({
     setSuspendedCustomer(null);
   }
 
-  function handleRegister(e: FormEvent) {
+  async function handleRegister(e: FormEvent) {
     e.preventDefault();
     setError("");
     if (password.length < 8) {
@@ -117,37 +124,89 @@ export function CustomerAccountModal({
       return;
     }
 
+    // Also persist to Supabase so admins on any device/browser see the new user immediately
+    try {
+      await registerCustomerAccount({
+        data: {
+          fullName: res.customer.fullName,
+          email: res.customer.email,
+          phone: res.customer.phone,
+          company: res.customer.company,
+          country: res.customer.country ?? "",
+          city: res.customer.city ?? "",
+          address: res.customer.address ?? "",
+          customerCode: res.customer.customerCode,
+          passwordHash: res.customer.passwordHash ?? hashCustomerPassword(password),
+          registeredAt: res.customer.registeredAt,
+        },
+      });
+    } catch {
+      // Local store fallback already saved
+    }
+
     setPendingCustomer(res.customer);
     setPassword("");
     setConfirmPassword("");
   }
 
-  function handleLogin(e: FormEvent) {
+  async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setError("");
-    const res = authenticateCustomer(loginEmail, loginPassword);
-    if (!res.ok) {
-      setError(res.error);
+
+    // Check server-side registration/approval status first so cross-device approvals are reflected
+    let resolvedCustomer: CustomerRecord | null = null;
+    try {
+      const remote = await authenticateCustomerAccount({
+        data: {
+          email: loginEmail.trim().toLowerCase(),
+          passwordHash: hashCustomerPassword(loginPassword),
+        },
+      });
+      if (remote) {
+        resolvedCustomer = remote;
+        const store = loadAdminStore();
+        const exists = store.customers.some(
+          (c) => c.email.trim().toLowerCase() === remote.email.trim().toLowerCase(),
+        );
+        saveAdminStore({
+          ...store,
+          customers: exists
+            ? store.customers.map((c) =>
+                c.email.trim().toLowerCase() === remote.email.trim().toLowerCase() ? remote : c,
+              )
+            : [remote, ...store.customers],
+        });
+      }
+    } catch {
+      // Fall back to local store
+    }
+
+    if (!resolvedCustomer) {
+      const res = authenticateCustomer(loginEmail, loginPassword);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      resolvedCustomer = res.customer;
+    }
+
+    if (resolvedCustomer.status === "pending") {
+      setPendingCustomer(resolvedCustomer);
       return;
     }
 
-    if (res.customer.status === "pending") {
-      setPendingCustomer(res.customer);
+    if (resolvedCustomer.status === "suspended") {
+      setSuspendedCustomer(resolvedCustomer);
       return;
     }
 
-    if (res.customer.status === "suspended") {
-      setSuspendedCustomer(res.customer);
-      return;
-    }
-
-    setSignedInCustomer(res.customer.id);
+    setSignedInCustomer(resolvedCustomer.id);
     if (onAuthenticated) {
       onClose();
-      onAuthenticated(res.customer);
+      onAuthenticated(resolvedCustomer);
       return;
     }
-    setActiveProfile(res.customer);
+    setActiveProfile(resolvedCustomer);
   }
 
   function handleSignOut() {

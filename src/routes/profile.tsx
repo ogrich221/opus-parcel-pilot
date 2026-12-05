@@ -6,9 +6,13 @@ import { UserProfileDashboard } from "@/components/UserProfileDashboard";
 import {
   authenticateCustomer,
   getSignedInCustomer,
+  hashCustomerPassword,
+  loadAdminStore,
+  saveAdminStore,
   setSignedInCustomer,
   type CustomerRecord,
 } from "@/lib/admin-store";
+import { authenticateCustomerAccount } from "@/lib/opus.functions";
 import { pageHead } from "@/lib/opus";
 
 export const Route = createFileRoute("/profile")({
@@ -36,16 +40,47 @@ function ProfilePage() {
     setHydrated(true);
   }, []);
 
-  function handleLogin(e: FormEvent) {
+  async function handleLogin(e: FormEvent) {
     e.preventDefault();
     setError("");
-    const res = authenticateCustomer(email, password);
-    if (!res.ok) {
-      setError(res.error);
-      return;
+    let resolvedCustomer: CustomerRecord | null = null;
+    try {
+      const remote = await authenticateCustomerAccount({
+        data: {
+          email: email.trim().toLowerCase(),
+          passwordHash: hashCustomerPassword(password),
+        },
+      });
+      if (remote) {
+        resolvedCustomer = remote;
+        const store = loadAdminStore();
+        const exists = store.customers.some(
+          (c) => c.email.trim().toLowerCase() === remote.email.trim().toLowerCase(),
+        );
+        saveAdminStore({
+          ...store,
+          customers: exists
+            ? store.customers.map((c) =>
+                c.email.trim().toLowerCase() === remote.email.trim().toLowerCase() ? remote : c,
+              )
+            : [remote, ...store.customers],
+        });
+      }
+    } catch {
+      // Fall back to local store
     }
-    setSignedInCustomer(res.customer.id);
-    setCustomer(res.customer);
+
+    if (!resolvedCustomer) {
+      const res = authenticateCustomer(email, password);
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      resolvedCustomer = res.customer;
+    }
+
+    setSignedInCustomer(resolvedCustomer.id);
+    setCustomer(resolvedCustomer);
     setPassword("");
   }
 
