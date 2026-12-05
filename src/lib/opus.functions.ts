@@ -20,9 +20,12 @@ function publicClient() {
   });
 }
 export const getSettings = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient()
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin
     .from("company_settings")
-    .select("*")
+    .select(
+      "id, email, phone, address, deliveries, customers, countries, destinations, statistics_verified",
+    )
     .eq("id", 1)
     .single();
   if (error) throw new Error("Company information is temporarily unavailable.");
