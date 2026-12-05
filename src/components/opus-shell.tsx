@@ -14,6 +14,8 @@ import {
   Mail,
 } from "lucide-react";
 import { Button } from "./ui/button";
+import { LanguageSelector } from "./LanguageSelector";
+import { useLanguage } from "@/lib/i18n";
 export function BrandLoader({
   label = "Loading…",
   light = false,
@@ -95,18 +97,20 @@ export function Logo() {
   );
 }
 const nav = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About Us" },
-  { to: "/services", label: "Services" },
-  { to: "/contact", label: "Contact Us" },
+  { to: "/", key: "nav.home" },
+  { to: "/about", key: "nav.about" },
+  { to: "/services", key: "nav.services" },
+  { to: "/contact", key: "nav.contact" },
 ] as const;
 export function Header() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
+          <LanguageSelector />
           <Logo />
           {pathname !== "/" && (
             <div className="flex items-center gap-1 ml-2" aria-label="History navigation">
@@ -140,12 +144,12 @@ export function Header() {
               to={item.to}
               className={`nav-link ${pathname === item.to ? "active" : ""}`}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
           <Button asChild variant="delivery" className="track-nav">
             <Link to="/track">
-              Track Parcel
+              {t("nav.trackParcel")}
               <ArrowRight />
             </Link>
           </Button>
@@ -170,12 +174,12 @@ export function Header() {
               onClick={() => setOpen(false)}
               className={pathname === item.to ? "text-primary" : ""}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
           <Button asChild variant="delivery">
             <Link to="/track" onClick={() => setOpen(false)}>
-              Track Parcel
+              {t("nav.trackParcel")}
               <ArrowRight />
             </Link>
           </Button>
@@ -185,16 +189,14 @@ export function Header() {
   );
 }
 export function Footer() {
+  const { t } = useLanguage();
   return (
     <footer className="site-footer">
       <div className="container">
         <div className="footer-grid">
           <div className="footer-about">
             <Logo />
-            <p>
-              Bringing people and businesses closer. Reliable parcel delivery and logistics, across
-              the world.
-            </p>
+            <p>{t("footer.tagline")}</p>
             <div className="social-links">
               <Link to="/contact" aria-label="Enquire about Facebook">
                 <Facebook />
@@ -208,55 +210,55 @@ export function Footer() {
             </div>
           </div>
           <div>
-            <h3>Quick links</h3>
+            <h3>{t("footer.quickLinks")}</h3>
             <ul>
               {nav.map((n) => (
                 <li key={n.to}>
-                  <Link to={n.to}>{n.label}</Link>
+                  <Link to={n.to}>{t(n.key)}</Link>
                 </li>
               ))}
               <li>
-                <Link to="/track">Track your parcel</Link>
+                <Link to="/track">{t("footer.trackYourParcel")}</Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3>Our services</h3>
+            <h3>{t("footer.ourServices")}</h3>
             <ul>
               <li>
-                <Link to="/services">International delivery</Link>
+                <Link to="/services">{t("services.intl")}</Link>
               </li>
               <li>
-                <Link to="/services">Domestic courier</Link>
+                <Link to="/services">{t("services.domestic")}</Link>
               </li>
               <li>
-                <Link to="/services">Air freight</Link>
+                <Link to="/services">{t("services.air")}</Link>
               </li>
               <li>
-                <Link to="/services">Express shipping</Link>
+                <Link to="/services">{t("services.express")}</Link>
               </li>
               <li>
-                <Link to="/services">Cargo transportation</Link>
+                <Link to="/services">{t("services.cargo")}</Link>
               </li>
             </ul>
           </div>
           <div>
-            <h3>Let's stay connected</h3>
+            <h3>{t("footer.stayConnected")}</h3>
             <p>
-              Have a shipment in mind?
+              {t("footer.shipmentInMind")}
               <br />
-              Our team is here to help.
+              {t("footer.teamHere")}
             </p>
             <Button asChild variant="link" className="p-0 mt-4">
               <Link to="/contact">
-                Get in touch
+                {t("footer.getInTouch")}
                 <ArrowRight />
               </Link>
             </Button>
           </div>
         </div>
         <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} OPUS EXPRESS DELIVERY. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} OPUS EXPRESS DELIVERY. {t("footer.rights")}</span>
         </div>
       </div>
     </footer>
@@ -265,11 +267,12 @@ export function Footer() {
 
 export function MobileBottomBar() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   const items = [
-    { to: "/", label: "Home", icon: Home },
-    { to: "/track", label: "Track", icon: Search },
-    { to: "/services", label: "Services", icon: Briefcase },
-    { to: "/contact", label: "Contact", icon: Mail },
+    { to: "/", label: t("nav.home"), icon: Home },
+    { to: "/track", label: t("nav.trackShort"), icon: Search },
+    { to: "/services", label: t("nav.services"), icon: Briefcase },
+    { to: "/contact", label: t("nav.contact"), icon: Mail },
   ] as const;
   return (
     <nav className="mobile-bottom-bar" aria-label="Quick mobile navigation">

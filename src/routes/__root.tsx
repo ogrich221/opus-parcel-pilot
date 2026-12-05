@@ -12,6 +12,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import { Header, Footer, MobileBottomBar } from "@/components/opus-shell";
+import { LanguageProvider } from "@/lib/i18n";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -139,17 +140,19 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      {isAdminRoute ? (
-        <Outlet />
-      ) : (
-        <>
-          <Header />
+      <LanguageProvider>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        {isAdminRoute ? (
           <Outlet />
-          <Footer />
-          <MobileBottomBar />
-        </>
-      )}
+        ) : (
+          <>
+            <Header />
+            <Outlet />
+            <Footer />
+            <MobileBottomBar />
+          </>
+        )}
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

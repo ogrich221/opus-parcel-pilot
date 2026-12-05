@@ -16,6 +16,7 @@ import {
 } from "@/components/opus-sections";
 import { getSettings } from "@/lib/opus.functions";
 import { pageHead } from "@/lib/opus";
+import { useLanguage } from "@/lib/i18n";
 import {
   defaultSiteContent,
   loadPublishedSiteContent,
@@ -73,6 +74,7 @@ function Home() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const { data: settings } = useSuspenseQuery(settingsOptions);
+  const { language, t } = useLanguage();
   useEffect(() => {
     const published = loadPublishedSiteContent();
     setCms(published);
@@ -125,16 +127,20 @@ function Home() {
         />
         <div className="container hero-layout">
           <div className="hero-copy">
-            <p className="hero-intro">{slide.intro}</p>
-            <h1>{slide.headline}</h1>
-            <p className="hero-description">{slide.text}</p>
+            <p className="hero-intro">
+              {active === 0 && language !== "en" ? t("hero.intro") : slide.intro}
+            </p>
+            <h1>{active === 0 && language !== "en" ? t("hero.headline") : slide.headline}</h1>
+            <p className="hero-description">
+              {active === 0 && language !== "en" ? t("hero.text") : slide.text}
+            </p>
             <TrackingForm />
             <div className="hero-stats">
               {[
-                { value: settings.deliveries, label: "Deliveries" },
-                { value: settings.customers, label: "Customers" },
-                { value: settings.countries, label: "Countries" },
-                { value: settings.destinations, label: "Destinations" },
+                { value: settings.deliveries, label: t("stats.deliveries") },
+                { value: settings.customers, label: t("stats.customers") },
+                { value: settings.countries, label: t("stats.countries") },
+                { value: settings.destinations, label: t("stats.destinations") },
               ].map((s) => (
                 <div className="stat" key={s.label}>
                   <strong>{s.value}</strong>
@@ -144,9 +150,7 @@ function Home() {
               ))}
             </div>
             {!settings.statistics_verified && (
-              <p className="stats-disclaimer">
-                Illustrative figures · pending company verification
-              </p>
+              <p className="stats-disclaimer">{t("stats.disclaimer")}</p>
             )}
           </div>
           <div className="hero-graphic">
@@ -158,7 +162,7 @@ function Home() {
         </div>
         <div className="hero-bottom">
           <div className="container">
-            <span className="hero-bottom-label">YOUR WORLD. DELIVERED.</span>
+            <span className="hero-bottom-label">{t("hero.bottomLabel")}</span>
             <div className="slide-dots" aria-label="Choose slide">
               {activeSlides.map((s, i) => (
                 <Button
@@ -173,7 +177,7 @@ function Home() {
               ))}
             </div>
             <a className="scroll-down" href="#delivery-services">
-              DISCOVER MORE
+              {t("hero.discoverMore")}
               <ArrowDown size={15} />
             </a>
           </div>

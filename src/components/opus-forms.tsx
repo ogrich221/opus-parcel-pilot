@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ShipmentTrackingView } from "@/components/ShipmentTrackingView";
 import { trackingSchema, inquirySchema } from "@/lib/opus";
 import { trackShipment, sendInquiry } from "@/lib/opus.functions";
+import { useLanguage } from "@/lib/i18n";
 import type { Database } from "@/integrations/supabase/types";
 type Shipment = Database["public"]["Functions"]["track_shipment"]["Returns"][number];
 export function TrackingForm({ compact = false }: { compact?: boolean }) {
@@ -13,6 +14,7 @@ export function TrackingForm({ compact = false }: { compact?: boolean }) {
   const [message, setMessage] = useState("");
   const [result, setResult] = useState<Shipment | null>(null);
   const track = useServerFn(trackShipment);
+  const { t } = useLanguage();
   async function submit(e: FormEvent) {
     e.preventDefault();
     setResult(null);
@@ -42,13 +44,13 @@ export function TrackingForm({ compact = false }: { compact?: boolean }) {
         <Search size={20} aria-hidden="true" />
         <input
           aria-label="Tracking code"
-          placeholder="Enter Tracking Code"
+          placeholder={t("tracking.placeholder")}
           value={code}
           onChange={(e) => setCode(e.target.value)}
           maxLength={40}
         />
         <Button type="submit" variant="delivery" disabled={busy}>
-          {busy ? "Tracking…" : "Track"}
+          {busy ? t("tracking.busy") : t("tracking.button")}
           <ArrowRight size={17} />
         </Button>
       </form>
@@ -58,7 +60,7 @@ export function TrackingForm({ compact = false }: { compact?: boolean }) {
       </div>
       {!compact && (
         <p className="tracking-note">
-          <ShieldCheck size={14} /> Your shipment. Every step of the way.
+          <ShieldCheck size={14} /> {t("tracking.note")}
         </p>
       )}
     </div>
