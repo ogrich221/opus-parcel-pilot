@@ -257,6 +257,7 @@ export const defaultSiteContent: SiteContentConfig = {
 
 const STORE_KEY = "opus_admin_store_v1";
 const PUBLISHED_KEY = "opus_published_site_v1";
+const CUSTOMER_SESSION_KEY = "opus_customer_session_v1";
 
 export const defaultAdminStore: AdminStoreState = {
   customers: [],
@@ -425,4 +426,62 @@ export function authenticateCustomer(
     return { ok: false, error: "Invalid email or password." };
   }
   return { ok: true, customer };
+}
+
+export function setSignedInCustomer(customerId: string | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (customerId) {
+      window.localStorage.setItem(CUSTOMER_SESSION_KEY, customerId);
+    } else {
+      window.localStorage.removeItem(CUSTOMER_SESSION_KEY);
+    }
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function getSignedInCustomer(): CustomerRecord | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const id = window.localStorage.getItem(CUSTOMER_SESSION_KEY);
+    if (!id) return null;
+    const store = loadAdminStore();
+    return store.customers.find((c) => c.id === id) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export interface UpdateCustomerProfileInput {
+  fullName: string;
+  phone: string;
+  company?: string | undefined;
+  country: string;
+  city: string;
+  address: string;
+}
+
+export function updateCustomerProfile(
+  customerId: string,
+  updates: UpdateCustomerProfileInput,
+): CustomerRecord | null {
+  const store = loadAdminStore();
+  let updated: CustomerRecord | null = null;
+  const customers = store.customers.map((c) => {
+    if (c.id !== customerId) return c;
+    updated = {
+      ...c,
+      fullName: updates.fullName.trim(),
+      phone: updates.phone.trim(),
+      company: updates.company?.trim() || undefined,
+      country: updates.country.trim(),
+      city: updates.city.trim(),
+      address: updates.address.trim(),
+    };
+    return updated;
+  });
+  if (!updated) return null;
+  saveAdminStore({ ...store, customers });
+  return updated;
 }

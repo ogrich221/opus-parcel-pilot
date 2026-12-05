@@ -204,20 +204,34 @@ export function AdminDashboard({
         </div>
 
         <nav className="adm-nav" aria-label="Super Admin Navigation">
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`adm-nav-item ${tab === item.id ? "active" : ""}`}
-              onClick={() => {
-                navigateTab(item.id);
-                setSidebarOpen(false);
-              }}
-            >
-              <item.icon size={17} />
-              <span>{item.label}</span>
-            </button>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const pendingCustomers =
+              item.id === "customers"
+                ? store.customers.filter((c) => c.status === "pending").length
+                : 0;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`adm-nav-item ${tab === item.id ? "active" : ""}`}
+                onClick={() => {
+                  navigateTab(item.id);
+                  setSidebarOpen(false);
+                }}
+              >
+                <item.icon size={17} />
+                <span>{item.label}</span>
+                {pendingCustomers > 0 && (
+                  <span
+                    className="adm-badge amber"
+                    style={{ marginLeft: "auto", fontSize: 11, padding: "1px 7px" }}
+                  >
+                    {pendingCustomers}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
         <div className="adm-nav-logout">

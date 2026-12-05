@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { ArrowDown, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -78,6 +78,7 @@ function Home() {
   const [accountTab, setAccountTab] = useState<"register" | "login">("register");
   const { data: settings } = useSuspenseQuery(settingsOptions);
   const { language, t } = useLanguage();
+  const navigate = useNavigate();
   useEffect(() => {
     const published = loadPublishedSiteContent();
     setCms(published);
@@ -225,6 +226,7 @@ function Home() {
         open={accountOpen}
         initialTab={accountTab}
         onClose={() => setAccountOpen(false)}
+        onAuthenticated={() => void navigate({ to: "/profile" })}
       />
     </main>
   );

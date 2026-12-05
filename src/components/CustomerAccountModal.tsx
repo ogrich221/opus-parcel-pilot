@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   CheckCircle2,
   Clock,
@@ -13,6 +13,7 @@ import {
 import {
   authenticateCustomer,
   registerPendingCustomer,
+  setSignedInCustomer,
   type CustomerRecord,
 } from "@/lib/admin-store";
 
@@ -20,6 +21,7 @@ interface CustomerAccountModalProps {
   open: boolean;
   initialTab?: "register" | "login";
   onClose: () => void;
+  onAuthenticated?: (customer: CustomerRecord) => void;
 }
 
 function OpusBrandHeader() {
@@ -44,8 +46,16 @@ export function CustomerAccountModal({
   open,
   initialTab = "register",
   onClose,
+  onAuthenticated,
 }: CustomerAccountModalProps) {
   const [tab, setTab] = useState<"register" | "login">(initialTab);
+
+  useEffect(() => {
+    if (open) {
+      setTab(initialTab);
+      setError("");
+    }
+  }, [open, initialTab]);
   const [error, setError] = useState("");
   const [pendingCustomer, setPendingCustomer] = useState<CustomerRecord | null>(null);
   const [activeProfile, setActiveProfile] = useState<CustomerRecord | null>(null);
@@ -130,6 +140,12 @@ export function CustomerAccountModal({
       return;
     }
 
+    setSignedInCustomer(res.customer.id);
+    if (onAuthenticated) {
+      onClose();
+      onAuthenticated(res.customer);
+      return;
+    }
     setActiveProfile(res.customer);
   }
 

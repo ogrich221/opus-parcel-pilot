@@ -1052,9 +1052,70 @@ export function CustomersView({
       c.customerCode.toLowerCase().includes(q),
   );
 
+  const pendingApprovals = store.customers.filter((c) => c.status === "pending");
+
   return (
     <div className="adm-grid-2">
       <div className="adm-card">
+        {pendingApprovals.length > 0 && (
+          <div
+            style={{
+              background: "#fffbeb",
+              border: "1px solid #fde68a",
+              borderRadius: 8,
+              padding: 14,
+              marginBottom: 16,
+            }}
+          >
+            <div className="adm-card-head" style={{ marginBottom: 10 }}>
+              <h3 style={{ margin: 0, fontSize: 14, color: "#92400e" }}>
+                Pending User Approvals ({pendingApprovals.length})
+              </h3>
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {pendingApprovals.map((c) => (
+                <div
+                  key={c.id}
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 10,
+                    background: "#ffffff",
+                    border: "1px solid #fef3c7",
+                    borderRadius: 6,
+                    padding: "8px 12px",
+                  }}
+                >
+                  <div>
+                    <strong style={{ fontSize: 13 }}>{c.fullName}</strong>
+                    <div style={{ fontSize: 12, color: "#64748b" }}>
+                      {c.email} · {c.phone}
+                      {c.country ? ` · ${c.city ? `${c.city}, ` : ""}${c.country}` : ""}
+                    </div>
+                  </div>
+                  <div className="adm-btn-row">
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-primary adm-btn-sm"
+                      onClick={() => toggleStatus(c)}
+                    >
+                      <UserCheck size={13} /> Approve
+                    </button>
+                    <button
+                      type="button"
+                      className="adm-btn adm-btn-danger adm-btn-sm"
+                      onClick={() => setConfirmDelete(c)}
+                      title="Reject & delete"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         <div className="adm-card-head">
           <h2>Registered Customers ({filtered.length})</h2>
           <div className="adm-toolbar">

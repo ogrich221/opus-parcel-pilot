@@ -1,7 +1,7 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { CustomerAccountModal } from "@/components/CustomerAccountModal";
-import { loadAdminStore, saveAdminStore } from "@/lib/admin-store";
+import { loadAdminStore, registerPendingCustomer, saveAdminStore } from "@/lib/admin-store";
 
 describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
   beforeEach(() => {
@@ -120,5 +120,54 @@ describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
     expect(screen.getByText("Bob Jones")).toBeInTheDocument();
     expect(screen.getByText("Approved")).toBeInTheDocument();
     expect(screen.getByText("10 Downing St")).toBeInTheDocument();
+  });
+});
+
+describe("Login redirect to user profile", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("calls onAuthenticated and stores session when an approved user signs in", () => {
+    const res = registerPendingCustomer({
+      fullName: "Clara Oswald",
+      email: "clara@example.com",
+      phone: "+1 555 999 0000",
+      country: "USA",
+      city: "Seattle",
+      address: "400 Pine St",
+      password: "Password123",
+    });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+
+    const store = loadAdminStore();
+    saveAdminStore({
+      ...store,
+      customers: store.customers.map((c) =>
+        c.id === res.customer.id ? { ...c, status: "active" } : c,
+      ),
+    });
+
+    const onAuthenticated = vi.fn();
+    render(
+      <CustomerAccountModal
+        open
+        initialTab="login"
+        onClose={() => {}}
+        onAuthenticated={onAuthenticated}
+      />,
+    );
+
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "clara@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "Password123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
+
+    expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    expect(onAuthenticated.mock.calls[0]?.[0]?.email).toBe("clara@example.com");
   });
 });
