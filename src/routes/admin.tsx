@@ -121,13 +121,40 @@ function AdminRoute() {
     setBusy(false);
   }
 
-  async function handleOAuth(provider: "google" | "lovable") {
+  async function handleOAuth(provider: "google" | "github") {
     setMessage("");
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: window.location.origin + "/admin",
+    if (provider === "google") {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin + "/admin",
+      });
+      if (result.error) setMessage(result.error.message);
+      else if (!result.redirected) await load();
+      return;
+    }
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "github",
+      options: { redirectTo: window.location.origin + "/admin" },
     });
-    if (result.error) setMessage(result.error.message);
-    else if (!result.redirected) await load();
+    if (error) setMessage(error.message);
+  }
+
+  async function handleMagicLink(email: string) {
+    if (!email) {
+      setMessage("Enter your administrator email address first.");
+      return;
+    }
+    setBusy(true);
+    setMessage("");
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { emailRedirectTo: window.location.origin + "/admin" },
+    });
+    setMessage(
+      error
+        ? error.message
+        : `Sign-in magic link sent to ${email}. Open the link in your inbox to continue.`,
+    );
+    setBusy(false);
   }
 
   async function handleSignOut(reason?: string) {
@@ -156,6 +183,7 @@ function AdminRoute() {
         message={message}
         onLogin={handleLogin}
         onRegister={handleRegister}
+        onMagicLink={handleMagicLink}
         onRetryCheck={load}
         onResetPassword={handleResetPassword}
         onOAuth={handleOAuth}

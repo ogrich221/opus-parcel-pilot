@@ -123,6 +123,7 @@ describe("AdminLogin & Solo Admin Registration (no Lovable watermark)", () => {
   it("renders login and solo admin registration without Lovable branding", () => {
     const onLogin = vi.fn().mockResolvedValue(undefined);
     const onRegister = vi.fn().mockResolvedValue(undefined);
+    const onMagicLink = vi.fn().mockResolvedValue(undefined);
     const onRetryCheck = vi.fn().mockResolvedValue(undefined);
     const onResetPassword = vi.fn().mockResolvedValue(undefined);
     const onOAuth = vi.fn().mockResolvedValue(undefined);
@@ -134,6 +135,7 @@ describe("AdminLogin & Solo Admin Registration (no Lovable watermark)", () => {
         message=""
         onLogin={onLogin}
         onRegister={onRegister}
+        onMagicLink={onMagicLink}
         onRetryCheck={onRetryCheck}
         onResetPassword={onResetPassword}
         onOAuth={onOAuth}
@@ -142,6 +144,9 @@ describe("AdminLogin & Solo Admin Registration (no Lovable watermark)", () => {
     );
 
     expect(screen.queryByText(/^Lovable$/i)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Email Magic Link/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Google$/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^GitHub$/i })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Solo Admin Registration/i }));
     expect(screen.getByText("Register Solo Admin Account")).toBeInTheDocument();

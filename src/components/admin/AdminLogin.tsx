@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Copy,
   Check,
+  Mail,
 } from "lucide-react";
 
 interface AdminLoginProps {
@@ -21,9 +22,10 @@ interface AdminLoginProps {
   message: string;
   onLogin: (email: string, password: string) => Promise<void>;
   onRegister: (fullName: string, email: string, password: string) => Promise<void>;
+  onMagicLink: (email: string) => Promise<void>;
   onRetryCheck: () => Promise<void>;
   onResetPassword: (email: string) => Promise<void>;
-  onOAuth: (provider: "google" | "lovable") => Promise<void>;
+  onOAuth: (provider: "google" | "github") => Promise<void>;
   onSignOut: () => Promise<void>;
 }
 
@@ -35,6 +37,7 @@ export function AdminLogin({
   message,
   onLogin,
   onRegister,
+  onMagicLink,
   onRetryCheck,
   onResetPassword,
   onOAuth,
@@ -286,17 +289,36 @@ export function AdminLogin({
             </div>
 
             <div className="adm-divider">
-              <span>Or continue with SSO</span>
+              <span>Other Sign-In Options</span>
             </div>
 
-            <div className="adm-oauth-row" style={{ gridTemplateColumns: "1fr" }}>
+            <div style={{ display: "grid", gap: 10 }}>
               <button
                 type="button"
-                className="adm-btn adm-btn-outline"
-                onClick={() => void onOAuth("google")}
+                className="adm-btn adm-btn-outline adm-btn-full"
+                onClick={() => void onMagicLink(email.trim())}
+                disabled={busy}
               >
-                Continue with Google
+                <Mail size={14} /> Email Magic Link (Passwordless)
               </button>
+              <div className="adm-oauth-row">
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-outline"
+                  onClick={() => void onOAuth("google")}
+                  disabled={busy}
+                >
+                  Google
+                </button>
+                <button
+                  type="button"
+                  className="adm-btn adm-btn-outline"
+                  onClick={() => void onOAuth("github")}
+                  disabled={busy}
+                >
+                  GitHub
+                </button>
+              </div>
             </div>
           </>
         )}
