@@ -124,29 +124,27 @@ export function CustomerAccountModal({
       return;
     }
 
-    // Also persist to Supabase so admins on any device/browser see the new user immediately
-    try {
-      await registerCustomerAccount({
-        data: {
-          fullName: res.customer.fullName,
-          email: res.customer.email,
-          phone: res.customer.phone,
-          company: res.customer.company,
-          country: res.customer.country ?? "",
-          city: res.customer.city ?? "",
-          address: res.customer.address ?? "",
-          customerCode: res.customer.customerCode,
-          passwordHash: res.customer.passwordHash ?? hashCustomerPassword(password),
-          registeredAt: res.customer.registeredAt,
-        },
-      });
-    } catch {
-      // Local store fallback already saved
-    }
-
     setPendingCustomer(res.customer);
     setPassword("");
     setConfirmPassword("");
+
+    // Also persist to Supabase in background so admins on any device/browser see the new user immediately
+    void registerCustomerAccount({
+      data: {
+        fullName: res.customer.fullName,
+        email: res.customer.email,
+        phone: res.customer.phone,
+        company: res.customer.company,
+        country: res.customer.country ?? "",
+        city: res.customer.city ?? "",
+        address: res.customer.address ?? "",
+        customerCode: res.customer.customerCode,
+        passwordHash: res.customer.passwordHash ?? hashCustomerPassword(password),
+        registeredAt: res.customer.registeredAt,
+      },
+    }).catch(() => {
+      // Local store fallback already saved
+    });
   }
 
   async function handleLogin(e: FormEvent) {

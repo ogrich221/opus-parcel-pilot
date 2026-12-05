@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CustomerAccountModal } from "@/components/CustomerAccountModal";
 import {
   ACCOUNT_REG_PREFIX,
@@ -62,7 +62,7 @@ describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
     expect(store.customers[0]?.status).toBe("pending");
   });
 
-  it("blocks profile access until admin approves, then unlocks profile on sign-in", () => {
+  it("blocks profile access until admin approves, then unlocks profile on sign-in", async () => {
     render(<CustomerAccountModal open onClose={() => {}} />);
 
     // Register user
@@ -102,7 +102,7 @@ describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
 
     // Still blocked with Waiting for Confirmation
-    expect(screen.getByText("Waiting for Confirmation")).toBeInTheDocument();
+    expect(await screen.findByText("Waiting for Confirmation")).toBeInTheDocument();
 
     // Admin approves the user
     const store = loadAdminStore();
@@ -124,7 +124,7 @@ describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
 
     // Profile is now accessible
-    expect(screen.getByText("Bob Jones")).toBeInTheDocument();
+    expect(await screen.findByText("Bob Jones")).toBeInTheDocument();
     expect(screen.getByText("Approved")).toBeInTheDocument();
     expect(screen.getByText("10 Downing St")).toBeInTheDocument();
   });
@@ -135,7 +135,7 @@ describe("Login redirect to user profile", () => {
     window.localStorage.clear();
   });
 
-  it("calls onAuthenticated and stores session when an approved user signs in", () => {
+  it("calls onAuthenticated and stores session when an approved user signs in", async () => {
     const res = registerPendingCustomer({
       fullName: "Clara Oswald",
       email: "clara@example.com",
@@ -174,7 +174,9 @@ describe("Login redirect to user profile", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
 
-    expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    });
     expect(onAuthenticated.mock.calls[0]?.[0]?.email).toBe("clara@example.com");
   });
 });
