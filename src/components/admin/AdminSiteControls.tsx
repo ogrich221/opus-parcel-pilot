@@ -649,7 +649,7 @@ export function StatisticsView({
             checked={verified}
             onChange={(e) => setVerified(e.target.checked)}
           />
-          Display figures as company-verified (hides illustrative disclaimer)
+          Display figures as company-verified
         </label>
         <label className="adm-check">
           <input type="checkbox" checked={useAuto} onChange={(e) => setUseAuto(e.target.checked)} />

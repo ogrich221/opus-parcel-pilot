@@ -177,9 +177,6 @@ function Home() {
                 </div>
               ))}
             </div>
-            {!settings.statistics_verified && (
-              <p className="stats-disclaimer">{t("stats.disclaimer")}</p>
-            )}
           </div>
           <div className="hero-graphic">
             <img
