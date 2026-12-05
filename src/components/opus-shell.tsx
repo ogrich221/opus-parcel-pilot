@@ -12,7 +12,6 @@ import {
   Search,
   Briefcase,
   Mail,
-  ShieldCheck,
 } from "lucide-react";
 import { Button } from "./ui/button";
 export function BrandLoader({
@@ -144,12 +143,6 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <Link
-            to="/admin"
-            className={`nav-link ${pathname === "/admin" ? "active" : ""}`}
-          >
-            Admin Access
-          </Link>
           <Button asChild variant="delivery" className="track-nav">
             <Link to="/track">
               Track Parcel
@@ -180,13 +173,6 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <Link
-            to="/admin"
-            onClick={() => setOpen(false)}
-            className={pathname === "/admin" ? "text-primary" : ""}
-          >
-            Admin Access
-          </Link>
           <Button asChild variant="delivery">
             <Link to="/track" onClick={() => setOpen(false)}>
               Track Parcel
@@ -271,7 +257,6 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} OPUS EXPRESS DELIVERY. All rights reserved.</span>
-          <Link to="/admin">Staff access</Link>
         </div>
       </div>
     </footer>
@@ -285,7 +270,6 @@ export function MobileBottomBar() {
     { to: "/track", label: "Track", icon: Search },
     { to: "/services", label: "Services", icon: Briefcase },
     { to: "/contact", label: "Contact", icon: Mail },
-    { to: "/admin", label: "Admin", icon: ShieldCheck },
   ] as const;
   return (
     <nav className="mobile-bottom-bar" aria-label="Quick mobile navigation">
