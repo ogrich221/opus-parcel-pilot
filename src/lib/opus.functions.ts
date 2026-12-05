@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { inquirySchema, trackingSchema } from "./opus";
+import { defaultSettings, inquirySchema, trackingSchema } from "./opus";
 function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
   const url = process.env["SUPABASE_URL"];
@@ -20,16 +20,25 @@ function publicClient() {
   });
 }
 export const getSettings = createServerFn({ method: "GET" }).handler(async () => {
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data, error } = await supabaseAdmin
+  if (process.env["SUPABASE_SERVICE_ROLE_KEY"]) {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data, error } = await supabaseAdmin
+      .from("company_settings")
+      .select(
+        "id, email, phone, address, deliveries, customers, countries, destinations, statistics_verified",
+      )
+      .eq("id", 1)
+      .single();
+    if (!error && data) return data;
+  }
+  const { data } = await publicClient()
     .from("company_settings")
     .select(
       "id, email, phone, address, deliveries, customers, countries, destinations, statistics_verified",
     )
     .eq("id", 1)
     .single();
-  if (error) throw new Error("Company information is temporarily unavailable.");
-  return data;
+  return data ?? defaultSettings;
 });
 export const trackShipment = createServerFn({ method: "POST" })
   .inputValidator((code: string) => trackingSchema.parse(code))
