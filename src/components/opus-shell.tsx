@@ -16,6 +16,7 @@ import {
 import { Button } from "./ui/button";
 import { LanguageSelector } from "./LanguageSelector";
 import { useLanguage } from "@/lib/i18n";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/opus";
 export function BrandLoader({
   label = "Loading…",
   light = false,
@@ -248,6 +249,11 @@ export function Footer() {
               {t("footer.shipmentInMind")}
               <br />
               {t("footer.teamHere")}
+            </p>
+            <p style={{ marginTop: 10, fontSize: 13 }}>
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+              <br />
+              <a href={`tel:${CONTACT_PHONE.replace(/\s+/g, "")}`}>{CONTACT_PHONE}</a>
             </p>
             <Button asChild variant="link" className="p-0 mt-4">
               <Link to="/contact">

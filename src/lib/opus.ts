@@ -10,10 +10,13 @@ export const inquirySchema = z.object({
   message: z.string().trim().min(10).max(3000),
   kind: z.enum(["contact", "support"]),
 });
+export const CONTACT_EMAIL = "contactsupport@opusexpresssdelivery.click";
+export const CONTACT_PHONE = "+1 000 OEDS";
+
 export const defaultSettings = {
   id: 1,
-  email: "",
-  phone: "",
+  email: CONTACT_EMAIL,
+  phone: CONTACT_PHONE,
   address: "",
   deliveries: "983K+",
   customers: "87K+",

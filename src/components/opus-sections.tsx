@@ -414,14 +414,14 @@ export function ContactSection({ settings = defaultSettings }: { settings?: Sett
               {
                 icon: Mail,
                 label: "Email us",
-                value: settings.email || "Email details coming soon",
-                href: settings.email ? `mailto:${settings.email}` : "",
+                value: settings.email || "contactsupport@opusexpresssdelivery.click",
+                href: `mailto:${settings.email || "contactsupport@opusexpresssdelivery.click"}`,
               },
               {
                 icon: Phone,
                 label: "Call us",
-                value: settings.phone || "Phone details coming soon",
-                href: settings.phone ? `tel:${settings.phone}` : "",
+                value: settings.phone || "+1 000 OEDS",
+                href: `tel:${(settings.phone || "+1 000 OEDS").replace(/\s+/g, "")}`,
               },
               {
                 icon: MapPin,

@@ -29,7 +29,13 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
       )
       .eq("id", 1)
       .single();
-    if (!error && data) return data;
+    if (!error && data) {
+      return {
+        ...data,
+        email: data.email || defaultSettings.email,
+        phone: data.phone || defaultSettings.phone,
+      };
+    }
   }
   const { data } = await publicClient()
     .from("company_settings")
@@ -38,7 +44,12 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
     )
     .eq("id", 1)
     .single();
-  return data ?? defaultSettings;
+  if (!data) return defaultSettings;
+  return {
+    ...data,
+    email: data.email || defaultSettings.email,
+    phone: data.phone || defaultSettings.phone,
+  };
 });
 export const trackShipment = createServerFn({ method: "POST" })
   .inputValidator((code: string) => trackingSchema.parse(code))

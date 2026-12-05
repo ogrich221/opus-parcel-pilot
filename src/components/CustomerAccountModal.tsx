@@ -16,6 +16,7 @@ import {
   setSignedInCustomer,
   type CustomerRecord,
 } from "@/lib/admin-store";
+import { CONTACT_EMAIL, CONTACT_PHONE } from "@/lib/opus";
 
 interface CustomerAccountModalProps {
   open: boolean;
@@ -214,7 +215,10 @@ export function CustomerAccountModal({
             <h2 id="acct-modal-title">Account Suspended</h2>
             <p>
               Your account (<strong>{suspendedCustomer.email}</strong>) is currently suspended.
-              Please contact OPUS EXPRESS DELIVERY support for assistance.
+              Please contact OPUS EXPRESS DELIVERY support at{" "}
+              <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a> or{" "}
+              <a href={`tel:${CONTACT_PHONE.replace(/\s+/g, "")}`}>{CONTACT_PHONE}</a> for
+              assistance.
             </p>
             <div className="acct-status-actions">
               <button type="button" className="acct-btn-secondary" onClick={handleSignOut}>

@@ -472,8 +472,10 @@ export function SettingsView({
 }: EngagementProps) {
   const [companyName, setCompanyName] = useState(store.publishedContent.companyName);
   const [logoUrl, setLogoUrl] = useState(store.publishedContent.logoUrl);
-  const [email, setEmail] = useState(settings.email);
-  const [phone, setPhone] = useState(settings.phone);
+  const [email, setEmail] = useState(
+    settings.email || "contactsupport@opusexpresssdelivery.click",
+  );
+  const [phone, setPhone] = useState(settings.phone || "+1 000 OEDS");
   const [address, setAddress] = useState(settings.address);
   const [websiteTitle, setWebsiteTitle] = useState(store.publishedContent.websiteTitle);
   const [websiteDescription, setWebsiteDescription] = useState(
