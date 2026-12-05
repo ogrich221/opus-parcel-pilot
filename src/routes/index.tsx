@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { TrackingForm } from "@/components/opus-forms";
+import { CustomerAccountModal } from "@/components/CustomerAccountModal";
 import {
   AboutSection,
   AssuranceBand,
@@ -73,6 +74,8 @@ function Home() {
   const [cms, setCms] = useState<SiteContentConfig>(defaultSiteContent);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [accountTab, setAccountTab] = useState<"register" | "login">("register");
   const { data: settings } = useSuspenseQuery(settingsOptions);
   const { language, t } = useLanguage();
   useEffect(() => {
@@ -135,6 +138,30 @@ function Home() {
               {active === 0 && language !== "en" ? t("hero.text") : slide.text}
             </p>
             <TrackingForm />
+            <div className="hero-account-cta">
+              <Button
+                type="button"
+                variant="outline"
+                className="create-account-btn"
+                onClick={() => {
+                  setAccountTab("register");
+                  setAccountOpen(true);
+                }}
+              >
+                <UserPlus size={16} />
+                Create an Account
+              </Button>
+              <button
+                type="button"
+                className="hero-signin-link"
+                onClick={() => {
+                  setAccountTab("login");
+                  setAccountOpen(true);
+                }}
+              >
+                Already registered? Sign In
+              </button>
+            </div>
             <div className="hero-stats">
               {[
                 { value: settings.deliveries, label: t("stats.deliveries") },
@@ -194,6 +221,11 @@ function Home() {
       <StepsSection />
       <TrackSection />
       <ContactSection settings={settings} />
+      <CustomerAccountModal
+        open={accountOpen}
+        initialTab={accountTab}
+        onClose={() => setAccountOpen(false)}
+      />
     </main>
   );
 }

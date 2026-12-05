@@ -45,8 +45,13 @@ export interface CustomerRecord {
   fullName: string;
   email: string;
   phone: string;
+  company?: string | undefined;
+  country?: string | undefined;
+  city?: string | undefined;
+  address?: string | undefined;
+  passwordHash?: string | undefined;
   registeredAt: string;
-  status: "active" | "suspended";
+  status: "pending" | "active" | "suspended";
   notes: string;
 }
 
@@ -338,4 +343,86 @@ export function generatePaymentReference(): string {
 
 export function makeId(prefix = "id"): string {
   return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
+
+export function hashCustomerPassword(password: string): string {
+  // Deterministic non-plaintext digest for local customer account verification
+  let hash = 5381;
+  for (let i = 0; i < password.length; i++) {
+    hash = ((hash << 5) + hash + password.charCodeAt(i)) >>> 0;
+  }
+  return `opus_v1_${hash.toString(16)}`;
+}
+
+export interface RegisterCustomerInput {
+  fullName: string;
+  email: string;
+  phone: string;
+  company?: string;
+  country: string;
+  city: string;
+  address: string;
+  password: string;
+}
+
+export function registerPendingCustomer(
+  input: RegisterCustomerInput,
+): { ok: true; customer: CustomerRecord } | { ok: false; error: string } {
+  const email = input.email.trim().toLowerCase();
+  const store = loadAdminStore();
+  if (store.customers.some((c) => c.email.trim().toLowerCase() === email)) {
+    return { ok: false, error: "An account with this email already exists." };
+  }
+
+  const customer: CustomerRecord = {
+    id: makeId("cust"),
+    customerCode: generateCustomerCode(),
+    fullName: input.fullName.trim(),
+    email,
+    phone: input.phone.trim(),
+    company: input.company?.trim() || undefined,
+    country: input.country.trim(),
+    city: input.city.trim(),
+    address: input.address.trim(),
+    passwordHash: hashCustomerPassword(input.password),
+    registeredAt: new Date().toISOString(),
+    status: "pending",
+    notes: "Self-registered via homepage; awaiting administrator approval.",
+  };
+
+  saveAdminStore({
+    ...store,
+    customers: [customer, ...store.customers],
+    activityLogs: [
+      {
+        id: makeId("log"),
+        timestamp: new Date().toISOString(),
+        actor: email,
+        category: "customer",
+        action: "New account pending approval",
+        details: `${customer.fullName} (${customer.customerCode})`,
+      },
+      ...store.activityLogs,
+    ].slice(0, 500),
+  });
+
+  return { ok: true, customer };
+}
+
+export function authenticateCustomer(
+  email: string,
+  password: string,
+): { ok: true; customer: CustomerRecord } | { ok: false; error: string } {
+  const normalized = email.trim().toLowerCase();
+  const store = loadAdminStore();
+  const customer = store.customers.find(
+    (c) => c.email.trim().toLowerCase() === normalized,
+  );
+  if (!customer) {
+    return { ok: false, error: "No account found for this email address." };
+  }
+  if (!customer.passwordHash || customer.passwordHash !== hashCustomerPassword(password)) {
+    return { ok: false, error: "Invalid email or password." };
+  }
+  return { ok: true, customer };
 }

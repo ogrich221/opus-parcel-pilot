@@ -1,0 +1,124 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/react";
+import { CustomerAccountModal } from "@/components/CustomerAccountModal";
+import { loadAdminStore, saveAdminStore } from "@/lib/admin-store";
+
+describe("CustomerAccountModal (Create Account & Admin Approval)", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("renders company-logoed personal/contact form with eye toggles on all passwords and shows Waiting for Confirmation", () => {
+    render(<CustomerAccountModal open onClose={() => {}} />);
+
+    // Company logoed header
+    expect(screen.getByText(/EXPRESS DELIVERY · CUSTOMER PORTAL/i)).toBeInTheDocument();
+
+    // Eye toggle on Password & Confirm Password
+    const passwordInput = screen.getByPlaceholderText("Minimum 8 characters") as HTMLInputElement;
+    const confirmInput = screen.getByPlaceholderText("Re-enter password") as HTMLInputElement;
+    expect(passwordInput.type).toBe("password");
+    expect(confirmInput.type).toBe("password");
+
+    fireEvent.click(screen.getByRole("button", { name: /^Show password$/i }));
+    expect(passwordInput.type).toBe("text");
+    fireEvent.click(screen.getByRole("button", { name: /^Show confirm password$/i }));
+    expect(confirmInput.type).toBe("text");
+
+    // Fill personal & contact details
+    fireEvent.change(screen.getByPlaceholderText("Jane Doe"), { target: { value: "Alice Smith" } });
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "alice@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("+1 555 010 9988"), {
+      target: { value: "+1 555 222 3344" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("United States"), {
+      target: { value: "Canada" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("New York"), { target: { value: "Toronto" } });
+    fireEvent.change(screen.getByPlaceholderText("350 Fifth Avenue, Suite 400"), {
+      target: { value: "100 King St W" },
+    });
+    fireEvent.change(passwordInput, { target: { value: "SecretPass123" } });
+    fireEvent.change(confirmInput, { target: { value: "SecretPass123" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    // Displays waiting for confirmation message
+    expect(screen.getByText("Waiting for Confirmation")).toBeInTheDocument();
+    expect(screen.getByText(/waiting for administrator approval/i)).toBeInTheDocument();
+
+    // Stored as pending
+    const store = loadAdminStore();
+    expect(store.customers).toHaveLength(1);
+    expect(store.customers[0]?.status).toBe("pending");
+  });
+
+  it("blocks profile access until admin approves, then unlocks profile on sign-in", () => {
+    render(<CustomerAccountModal open onClose={() => {}} />);
+
+    // Register user
+    fireEvent.change(screen.getByPlaceholderText("Jane Doe"), { target: { value: "Bob Jones" } });
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "bob@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("+1 555 010 9988"), {
+      target: { value: "+44 20 7946 0100" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("United States"), {
+      target: { value: "United Kingdom" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("New York"), { target: { value: "London" } });
+    fireEvent.change(screen.getByPlaceholderText("350 Fifth Avenue, Suite 400"), {
+      target: { value: "10 Downing St" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Minimum 8 characters"), {
+      target: { value: "SecretPass123" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), {
+      target: { value: "SecretPass123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    // Go to Sign In tab while still pending
+    fireEvent.click(screen.getByRole("button", { name: /Back to Sign In/i }));
+    const loginPw = screen.getByPlaceholderText("Enter your password") as HTMLInputElement;
+    expect(loginPw.type).toBe("password");
+    fireEvent.click(screen.getByRole("button", { name: /^Show password$/i }));
+    expect(loginPw.type).toBe("text");
+
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "bob@example.com" },
+    });
+    fireEvent.change(loginPw, { target: { value: "SecretPass123" } });
+    fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
+
+    // Still blocked with Waiting for Confirmation
+    expect(screen.getByText("Waiting for Confirmation")).toBeInTheDocument();
+
+    // Admin approves the user
+    const store = loadAdminStore();
+    saveAdminStore({
+      ...store,
+      customers: store.customers.map((c) =>
+        c.email === "bob@example.com" ? { ...c, status: "active" } : c,
+      ),
+    });
+
+    // Sign in again after admin approval
+    fireEvent.click(screen.getByRole("button", { name: /Back to Sign In/i }));
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "bob@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "SecretPass123" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
+
+    // Profile is now accessible
+    expect(screen.getByText("Bob Jones")).toBeInTheDocument();
+    expect(screen.getByText("Approved")).toBeInTheDocument();
+    expect(screen.getByText("10 Downing St")).toBeInTheDocument();
+  });
+});

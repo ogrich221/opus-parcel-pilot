@@ -1623,3 +1623,338 @@ h3 {
     scroll-behavior: auto !important;
   }
 }
+
+/* ==================== CUSTOMER ACCOUNT & PASSWORD EYE ==================== */
+.hero-account-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+}
+.create-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 6px;
+}
+.create-account-btn:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+.hero-signin-link {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.hero-signin-link:hover {
+  color: #ffffff;
+}
+.pw-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-input-wrap input {
+  width: 100%;
+  padding-right: 40px !important;
+}
+.pw-eye-btn {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 0;
+  color: #64748b;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+.pw-eye-btn:hover {
+  color: #0f172a;
+}
+.acct-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  overflow-y: auto;
+}
+.acct-modal {
+  position: relative;
+  width: 100%;
+  max-width: 580px;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.acct-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: #f1f5f9;
+  border: 0;
+  color: #334155;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.acct-close:hover {
+  background: #e2e8f0;
+}
+.acct-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e2e8f0;
+}
+.acct-brand-svg {
+  width: 42px;
+  height: 32px;
+  color: #e52b32;
+  flex-shrink: 0;
+}
+.acct-brand strong {
+  display: block;
+  font-family: "Barlow Condensed", Arial, sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  color: #0f172a;
+}
+.acct-brand strong span {
+  color: #e52b32;
+}
+.acct-brand small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: #64748b;
+  margin-top: 3px;
+}
+.acct-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.acct-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.acct-tabs button.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+.acct-heading {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 4px;
+}
+.acct-sub {
+  font-size: 13px;
+  color: #475569;
+  margin: 0 0 14px;
+}
+.acct-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.acct-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.acct-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .acct-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+.acct-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+}
+.acct-field input {
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #0f172a;
+  background: #ffffff;
+}
+.acct-field input:focus {
+  outline: 2px solid rgba(229, 43, 50, 0.25);
+  border-color: #e52b32;
+}
+.acct-btn-primary,
+.acct-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 0;
+}
+.acct-btn-primary {
+  background: #e52b32;
+  color: #ffffff;
+}
+.acct-btn-primary:hover {
+  background: #c81e25;
+}
+.acct-btn-secondary {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+.acct-btn-full {
+  width: 100%;
+  margin-top: 4px;
+}
+.acct-status-card {
+  text-align: center;
+  padding: 12px 6px;
+}
+.acct-status-icon {
+  margin: 0 auto 10px;
+}
+.acct-status-icon.pending {
+  color: #d97706;
+}
+.acct-status-icon.suspended {
+  color: #dc2626;
+}
+.acct-status-card h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+.acct-status-card p {
+  font-size: 14px;
+  color: #334155;
+  margin: 0 0 8px;
+}
+.acct-status-sub {
+  font-size: 12px !important;
+  color: #64748b !important;
+}
+.acct-status-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.acct-profile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.acct-profile-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.acct-profile-title h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+.acct-profile-title small {
+  color: #64748b;
+  font-size: 12px;
+}
+.acct-badge-approved {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #dcfce7;
+  color: #166534;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.acct-profile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 14px;
+  margin: 0;
+}
+.acct-profile-grid dt {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #64748b;
+}
+.acct-profile-grid dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}

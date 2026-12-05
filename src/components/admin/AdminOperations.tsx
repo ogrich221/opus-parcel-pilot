@@ -1022,6 +1022,7 @@ export function CustomersView({
 
   function toggleStatus(c: CustomerRecord) {
     const nextStatus = c.status === "active" ? "suspended" : "active";
+    const actionLabel = c.status === "pending" ? "approved" : nextStatus;
     onUpdateStore(
       (prev) => ({
         ...prev,
@@ -1029,9 +1030,9 @@ export function CustomersView({
           item.id === c.id ? { ...item, status: nextStatus } : item,
         ),
       }),
-      `Customer ${c.fullName} is now ${nextStatus}.`,
+      `Customer ${c.fullName} is now ${actionLabel}.`,
     );
-    onLog("customer", `Customer ${nextStatus}`, `${c.fullName} (${c.customerCode})`);
+    onLog("customer", `Customer ${actionLabel}`, `${c.fullName} (${c.customerCode})`);
   }
 
   async function resetCustomerPassword(c: CustomerRecord) {
@@ -1088,7 +1089,15 @@ export function CustomersView({
                       </div>
                     </td>
                     <td>
-                      <span className={`adm-badge ${c.status === "active" ? "green" : "red"}`}>
+                      <span
+                        className={`adm-badge ${
+                          c.status === "active"
+                            ? "green"
+                            : c.status === "pending"
+                              ? "amber"
+                              : "red"
+                        }`}
+                      >
                         {c.status}
                       </span>
                     </td>
@@ -1114,7 +1123,13 @@ export function CustomersView({
                           type="button"
                           className="adm-btn adm-btn-outline adm-btn-sm"
                           onClick={() => toggleStatus(c)}
-                          title={c.status === "active" ? "Suspend" : "Reactivate"}
+                          title={
+                            c.status === "active"
+                              ? "Suspend"
+                              : c.status === "pending"
+                                ? "Approve"
+                                : "Reactivate"
+                          }
                         >
                           {c.status === "active" ? <UserX size={13} /> : <UserCheck size={13} />}
                         </button>
