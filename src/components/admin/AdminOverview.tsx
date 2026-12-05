@@ -54,6 +54,7 @@ export function AdminOverview({ shipments, store, onNavigate }: AdminOverviewPro
   ).length;
 
   const registeredCustomers = store.customers.length;
+  const pendingApprovals = store.customers.filter((c) => c.status === "pending");
   const currency = store.publishedContent.currency || "USD";
   const totalRevenue = store.payments
     .filter((p) => p.status === "paid")
@@ -90,6 +91,39 @@ export function AdminOverview({ shipments, store, onNavigate }: AdminOverviewPro
 
   return (
     <>
+      {pendingApprovals.length > 0 && (
+        <div
+          style={{
+            background: "#fffbeb",
+            border: "1px solid #fde68a",
+            borderRadius: 10,
+            padding: "14px 18px",
+            marginBottom: 16,
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+          }}
+        >
+          <div>
+            <strong style={{ color: "#92400e", fontSize: 14 }}>
+              {pendingApprovals.length} New User{pendingApprovals.length === 1 ? "" : "s"} Awaiting
+              Administrator Approval
+            </strong>
+            <div style={{ fontSize: 12, color: "#78350f", marginTop: 2 }}>
+              {pendingApprovals.map((c) => `${c.fullName} (${c.email})`).join(", ")}
+            </div>
+          </div>
+          <button
+            type="button"
+            className="adm-btn adm-btn-primary adm-btn-sm"
+            onClick={() => onNavigate("customers")}
+          >
+            Review &amp; Approve
+          </button>
+        </div>
+      )}
       <div className="adm-kpi-grid">
         {kpis.map((k) => (
           <div className="adm-kpi-card" key={k.label}>

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CustomerAccountModal } from "@/components/CustomerAccountModal";
+import { AdminOverview } from "@/components/admin/AdminOverview";
+import { CustomersView } from "@/components/admin/AdminOperations";
+import { defaultSettings } from "@/lib/opus";
 import {
   ACCOUNT_REG_PREFIX,
   loadAdminStore,
@@ -219,5 +222,115 @@ describe("Cross-device Supabase account registration sync", () => {
     const mergedApproved = mergeRegisteredCustomers(mergedPending, [approvedRow]);
     expect(mergedApproved).toHaveLength(1);
     expect(mergedApproved[0]?.status).toBe("active");
+  });
+});
+
+describe("End-to-end user registration -> admin dashboard approval -> login", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    if (!globalThis.ResizeObserver) {
+      globalThis.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      };
+    }
+  });
+
+  it("reflects newly created user in AdminOverview & CustomersView, approves them, and allows login", async () => {
+    // 1. User creates account via homepage modal
+    const { unmount } = render(<CustomerAccountModal open onClose={() => {}} />);
+
+    fireEvent.change(screen.getByPlaceholderText("Jane Doe"), {
+      target: { value: "Eve Polastri" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "eve@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("+1 555 010 9988"), {
+      target: { value: "+44 20 7946 0999" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("United States"), {
+      target: { value: "United Kingdom" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("New York"), {
+      target: { value: "London" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("350 Fifth Avenue, Suite 400"), {
+      target: { value: "221B Baker St" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Minimum 8 characters"), {
+      target: { value: "OpusPass2026!" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Re-enter password"), {
+      target: { value: "OpusPass2026!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Create Account/i }));
+
+    expect(screen.getByText("Waiting for Confirmation")).toBeInTheDocument();
+    unmount();
+
+    // 2. Admin opens Admin Dashboard (Overview + Customers)
+    let store = loadAdminStore();
+    expect(store.customers.some((c) => c.email === "eve@example.com" && c.status === "pending")).toBe(
+      true,
+    );
+
+    const onNavigate = vi.fn();
+    const overviewRender = render(
+      <AdminOverview shipments={[]} store={store} onNavigate={onNavigate} />,
+    );
+    expect(screen.getByText(/1 New User Awaiting Administrator Approval/i)).toBeInTheDocument();
+    expect(screen.getByText(/Eve Polastri \(eve@example\.com\)/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Review & Approve/i }));
+    expect(onNavigate).toHaveBeenCalledWith("customers");
+    overviewRender.unmount();
+
+    const customersRender = render(
+      <CustomersView
+        shipments={[]}
+        inquiries={[]}
+        settings={defaultSettings}
+        globalSearch=""
+        store={store}
+        onUpdateStore={(updater) => {
+          store = updater(store);
+          saveAdminStore(store);
+        }}
+        onReloadDb={async () => {}}
+        onLog={() => {}}
+        onToast={() => {}}
+      />,
+    );
+
+    expect(screen.getByText(/Pending User Approvals \(1\)/i)).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: /^Approve$/i })[0]!);
+    expect(loadAdminStore().customers.find((c) => c.email === "eve@example.com")?.status).toBe(
+      "active",
+    );
+    customersRender.unmount();
+
+    // 3. Approved user signs in and is directed to profile
+    const onAuthenticated = vi.fn();
+    render(
+      <CustomerAccountModal
+        open
+        initialTab="login"
+        onClose={() => {}}
+        onAuthenticated={onAuthenticated}
+      />,
+    );
+    fireEvent.change(screen.getByPlaceholderText("you@example.com"), {
+      target: { value: "eve@example.com" },
+    });
+    fireEvent.change(screen.getByPlaceholderText("Enter your password"), {
+      target: { value: "OpusPass2026!" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: /Sign In to Profile/i }));
+
+    await waitFor(() => {
+      expect(onAuthenticated).toHaveBeenCalledTimes(1);
+    });
+    expect(onAuthenticated.mock.calls[0]?.[0]?.email).toBe("eve@example.com");
   });
 });

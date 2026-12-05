@@ -189,12 +189,23 @@ export function AdminDashboard({
     };
 
     syncCustomers();
-    window.addEventListener("storage", syncCustomers);
-    window.addEventListener("focus", syncCustomers);
-    return () => {
-      window.removeEventListener("storage", syncCustomers);
-      window.removeEventListener("focus", syncCustomers);
+    const onFocusOrStorage = () => {
+      syncCustomers();
+      void onReloadDb();
     };
+    const interval = window.setInterval(() => {
+      syncCustomers();
+      void onReloadDb();
+    }, 10000);
+
+    window.addEventListener("storage", syncCustomers);
+    window.addEventListener("focus", onFocusOrStorage);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("storage", syncCustomers);
+      window.removeEventListener("focus", onFocusOrStorage);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [inquiries]);
 
   const currentTitle = NAV_ITEMS.find((n) => n.id === tab)?.label ?? "Dashboard";

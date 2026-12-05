@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  ACCOUNT_REG_PREFIX,
   authenticateCustomer,
   hashCustomerPassword,
   loadAdminStore,
@@ -19,6 +20,7 @@ import {
   setSignedInCustomer,
   type CustomerRecord,
 } from "@/lib/admin-store";
+import { supabase } from "@/integrations/supabase/client";
 import {
   authenticateCustomerAccount,
   registerCustomerAccount,
@@ -129,22 +131,53 @@ export function CustomerAccountModal({
     setConfirmPassword("");
 
     // Also persist to Supabase in background so admins on any device/browser see the new user immediately
-    void registerCustomerAccount({
-      data: {
-        fullName: res.customer.fullName,
-        email: res.customer.email,
-        phone: res.customer.phone,
-        company: res.customer.company,
-        country: res.customer.country ?? "",
-        city: res.customer.city ?? "",
-        address: res.customer.address ?? "",
-        customerCode: res.customer.customerCode,
-        passwordHash: res.customer.passwordHash ?? hashCustomerPassword(password),
-        registeredAt: res.customer.registeredAt,
-      },
-    }).catch(() => {
-      // Local store fallback already saved
+    const payload = JSON.stringify({
+      customerCode: res.customer.customerCode,
+      phone: res.customer.phone,
+      company: res.customer.company || "",
+      country: res.customer.country ?? "",
+      city: res.customer.city ?? "",
+      address: res.customer.address ?? "",
+      passwordHash: res.customer.passwordHash ?? hashCustomerPassword(password),
+      registeredAt: res.customer.registeredAt,
+      status: "pending",
     });
+
+    void (async () => {
+      let synced = false;
+      try {
+        const serverRes = await registerCustomerAccount({
+          data: {
+            fullName: res.customer.fullName,
+            email: res.customer.email,
+            phone: res.customer.phone,
+            company: res.customer.company,
+            country: res.customer.country ?? "",
+            city: res.customer.city ?? "",
+            address: res.customer.address ?? "",
+            customerCode: res.customer.customerCode,
+            passwordHash: res.customer.passwordHash ?? hashCustomerPassword(password),
+            registeredAt: res.customer.registeredAt,
+          },
+        });
+        synced = Boolean(serverRes?.synced);
+      } catch {
+        synced = false;
+      }
+
+      if (!synced) {
+        try {
+          await supabase.from("inquiries").insert({
+            name: res.customer.fullName,
+            email: res.customer.email.toLowerCase(),
+            kind: "support",
+            message: `${ACCOUNT_REG_PREFIX}${payload}`.slice(0, 3000),
+          });
+        } catch {
+          // Local store fallback already saved
+        }
+      }
+    })();
   }
 
   async function handleLogin(e: FormEvent) {
