@@ -1,6 +1,19 @@
 import { useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Menu, X, Facebook, Instagram, Linkedin } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Menu,
+  X,
+  Facebook,
+  Instagram,
+  Linkedin,
+  Home,
+  Search,
+  Briefcase,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { Button } from "./ui/button";
 export function Logo() {
   return (
@@ -197,5 +210,30 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+export function MobileBottomBar() {
+  const { pathname } = useLocation();
+  const items = [
+    { to: "/", label: "Home", icon: Home },
+    { to: "/track", label: "Track", icon: Search },
+    { to: "/services", label: "Services", icon: Briefcase },
+    { to: "/contact", label: "Contact", icon: Mail },
+    { to: "/admin", label: "Admin", icon: ShieldCheck },
+  ] as const;
+  return (
+    <nav className="mobile-bottom-bar" aria-label="Quick mobile navigation">
+      {items.map((item) => (
+        <Link
+          key={item.to}
+          to={item.to}
+          className={pathname === item.to ? "active" : ""}
+        >
+          <item.icon size={18} aria-hidden="true" />
+          <span>{item.label}</span>
+        </Link>
+      ))}
+    </nav>
   );
 }

@@ -750,6 +750,15 @@
   .adm-search-box {
     display: none;
   }
+  .adm-profile-meta {
+    display: none;
+  }
+  .adm-topbar {
+    padding: 12px 14px;
+  }
+  .adm-kpi-grid {
+    grid-template-columns: 1fr;
+  }
   .adm-form-grid {
     grid-template-columns: 1fr;
   }
