@@ -334,3 +334,51 @@ describe("End-to-end user registration -> admin dashboard approval -> login", ()
     expect(onAuthenticated.mock.calls[0]?.[0]?.email).toBe("eve@example.com");
   });
 });
+
+describe("Admin user deletion", () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+  });
+
+  it("deletes a customer from store and triggers DB reload", async () => {
+    const reg = registerPendingCustomer({
+      fullName: "Frank Castle",
+      email: "frank@example.com",
+      phone: "+1 555 000 1111",
+      country: "USA",
+      city: "New York",
+      address: "100 Main St",
+      password: "Password123",
+    });
+    expect(reg.ok).toBe(true);
+    let store = loadAdminStore();
+    expect(store.customers).toHaveLength(1);
+
+    const onReloadDb = vi.fn(async () => {});
+    render(
+      <CustomersView
+        shipments={[]}
+        inquiries={[]}
+        settings={defaultSettings}
+        globalSearch=""
+        store={store}
+        onUpdateStore={(updater) => {
+          store = updater(store);
+          saveAdminStore(store);
+        }}
+        onReloadDb={onReloadDb}
+        onLog={() => {}}
+        onToast={() => {}}
+      />,
+    );
+
+    fireEvent.click(screen.getByTitle("Delete"));
+    expect(screen.getByText("Delete Customer Account")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Delete User/i }));
+
+    await waitFor(() => {
+      expect(onReloadDb).toHaveBeenCalledTimes(1);
+    });
+    expect(loadAdminStore().customers).toHaveLength(0);
+  });
+});

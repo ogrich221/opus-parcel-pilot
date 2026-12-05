@@ -20,6 +20,7 @@ import {
   generateTrackingCode,
   generateCustomerCode,
   generatePaymentReference,
+  isAccountRegistrationInquiry,
   makeId,
   serializeCustomerApprovalReply,
   type AdminStoreState,
@@ -970,9 +971,11 @@ export function TrackingView({
 /* ==================== 4. CUSTOMER MANAGEMENT ==================== */
 export function CustomersView({
   shipments,
+  inquiries,
   store,
   globalSearch,
   onUpdateStore,
+  onReloadDb,
   onLog,
   onToast,
 }: CommonProps) {
@@ -1470,20 +1473,49 @@ export function CustomersView({
               </button>
               <button
                 type="button"
-                className="adm-btn adm-btn-primary"
-                onClick={() => {
+                className="adm-btn adm-btn-danger"
+                onClick={async () => {
+                  const target = confirmDelete;
+                  setConfirmDelete(null);
+                  if (editing?.id === target.id) clearForm();
+                  if (viewing?.id === target.id) setViewing(null);
+
                   onUpdateStore(
                     (prev) => ({
                       ...prev,
-                      customers: prev.customers.filter((c) => c.id !== confirmDelete.id),
+                      customers: prev.customers.filter(
+                        (c) =>
+                          c.id !== target.id &&
+                          c.email.trim().toLowerCase() !== target.email.trim().toLowerCase(),
+                      ),
                     }),
-                    `Deleted customer ${confirmDelete.fullName}.`,
+                    `Deleted customer ${target.fullName}.`,
                   );
-                  onLog("customer", "Deleted customer", confirmDelete.fullName);
-                  setConfirmDelete(null);
+                  onLog("customer", "Deleted customer", `${target.fullName} (${target.email})`);
+
+                  try {
+                    const matchingIds = new Set<string>();
+                    if (target.id.startsWith("inq-")) {
+                      matchingIds.add(target.id.slice(4));
+                    }
+                    for (const row of inquiries) {
+                      if (
+                        isAccountRegistrationInquiry(row) &&
+                        row.email.trim().toLowerCase() === target.email.trim().toLowerCase()
+                      ) {
+                        matchingIds.add(row.id);
+                      }
+                    }
+                    for (const inquiryId of matchingIds) {
+                      await supabase.from("inquiries").delete().eq("id", inquiryId);
+                    }
+                    await onReloadDb();
+                  } catch {
+                    // Local deletion already applied
+                  }
                 }}
               >
-                Delete Account
+                Delete User
               </button>
             </div>
           </div>
