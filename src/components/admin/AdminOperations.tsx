@@ -978,7 +978,10 @@ export function CustomersView({
   onReloadDb,
   onLog,
   onToast,
-}: CommonProps) {
+}: CommonProps & {
+  inquiries: Database["public"]["Tables"]["inquiries"]["Row"][];
+  settings?: Database["public"]["Tables"]["company_settings"]["Row"];
+}) {
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<CustomerRecord | null>(null);
   const [viewing, setViewing] = useState<CustomerRecord | null>(null);

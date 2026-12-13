@@ -116,6 +116,16 @@ h3 {
   align-items: center;
   gap: 30px;
 }
+.header-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-history {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
 .lang-selector-wrap {
   display: inline-flex;
   align-items: center;
@@ -242,7 +252,7 @@ h3 {
 }
 .hero-layout {
   display: grid;
-  grid-template-columns: 1.08fr 1fr;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
   align-items: center;
   gap: 30px;
   position: relative;
@@ -1402,7 +1412,7 @@ h3 {
     bottom: 0;
     z-index: 45;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     background: oklch(0.16 0.005 248 / 96%);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--border);
@@ -2258,4 +2268,266 @@ h3 {
 .prof-login-foot a {
   color: #e52b32;
   font-weight: 600;
+}
+
+/* Content must shrink within its layout, rather than being clipped on phones. */
+.hero-copy,
+.about-layout > *,
+.contact-layout > *,
+.section-heading > *,
+.footer-grid > *,
+.stat,
+.trk-panel,
+.prof-shell .container,
+.prof-card,
+.prof-user-summary,
+.prof-user-summary > div,
+.acct-field {
+  min-width: 0;
+}
+.contact-detail > svg,
+.assurance-item > svg,
+.about-points svg,
+.brand-mark {
+  flex-shrink: 0;
+}
+.contact-detail > div,
+.assurance-item > div {
+  min-width: 0;
+}
+.contact-detail p,
+.contact-detail a,
+.footer-grid a,
+.trk-code,
+.trk-history,
+.prof-meta-line,
+.prof-list li,
+.acct-profile-grid dd {
+  overflow-wrap: anywhere;
+}
+.tracking-wrap,
+.prof-table-wrap {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.tracking-wrap {
+  max-width: 555px;
+}
+.prof-table {
+  min-width: 620px;
+}
+.hero h1,
+.page-title h1 {
+  overflow-wrap: anywhere;
+}
+.acct-modal {
+  max-height: calc(100dvh - 32px);
+}
+.acct-brand {
+  padding-right: 28px;
+}
+.acct-brand > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+  .desktop-nav {
+    display: none;
+  }
+  .menu-toggle {
+    display: inline-flex;
+  }
+  .mobile-nav {
+    top: 104px;
+  }
+  .service-grid,
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .assurance-item + div {
+    padding-left: 18px;
+  }
+  .assurance-item {
+    gap: 12px;
+  }
+  .hero-stats {
+    gap: 12px;
+  }
+  .stat strong {
+    font-size: 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  body {
+    padding-bottom: calc(66px + env(safe-area-inset-bottom));
+  }
+  .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+  }
+  .header-identity {
+    min-width: 0;
+  }
+  .lang-selector-wrap {
+    min-width: 0;
+  }
+  .lang-selector {
+    width: 112px;
+    min-width: 0;
+  }
+  .mobile-nav {
+    max-height: calc(100dvh - 150px - env(safe-area-inset-bottom));
+    overflow-y: auto;
+  }
+  .mobile-nav a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .mobile-bottom-bar a {
+    min-width: 0;
+    min-height: 44px;
+    text-align: center;
+  }
+  input:not([type="checkbox"]):not([type="range"]),
+  textarea,
+  .acct-field input {
+    font-size: 16px;
+  }
+  .slide-dots button {
+    width: 32px;
+    height: 32px;
+  }
+  .hero-account-cta {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    gap: 8px;
+  }
+  .hero-signin-link {
+    min-height: 44px;
+    white-space: normal;
+    text-align: left;
+  }
+  .trk-head,
+  .prof-card-head,
+  .acct-profile-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .trk-status-row,
+  .acct-profile-title {
+    min-width: 0;
+  }
+  .trk-head {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trk-eta {
+    text-align: left;
+  }
+  .trk-history-top,
+  .prof-list li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .prof-header-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 18px;
+  }
+  .prof-card,
+  .prof-gate-card,
+  .acct-modal {
+    padding: 20px;
+  }
+  .prof-header-actions,
+  .acct-status-actions {
+    flex-wrap: wrap;
+  }
+  .prof-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .prof-tabs button {
+    justify-content: center;
+    padding-inline: 10px;
+  }
+}
+
+@media (max-width: 600px) {
+  .site-header {
+    height: 120px;
+  }
+  .header-inner {
+    padding-block: 10px;
+  }
+  .header-identity {
+    display: contents;
+  }
+  .header-identity .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .header-identity .lang-selector-wrap {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .header-history {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .menu-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .mobile-nav {
+    top: 120px;
+  }
+  .hero {
+    padding-top: 146px;
+  }
+  .page-main {
+    padding-top: 120px;
+  }
+  .acct-profile-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .trk-panel {
+    padding: 16px;
+  }
+  .about-points {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .why-grid,
+  .footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero h1 {
+    font-size: 38px;
+  }
+  .tracking-form button {
+    min-width: 80px;
+    padding-inline: 10px;
+  }
+  .hero-bottom-label {
+    letter-spacing: 0;
+  }
 }

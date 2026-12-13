@@ -399,7 +399,7 @@ export function registerPendingCustomer(
         id: makeId("log"),
         timestamp: new Date().toISOString(),
         actor: email,
-        category: "customer",
+        category: "customer" as const,
         action: "New account pending approval",
         details: `${customer.fullName} (${customer.customerCode})`,
       },

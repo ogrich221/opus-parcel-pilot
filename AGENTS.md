@@ -33,6 +33,8 @@ use the editor.
 
 ## Application architecture
 
+- Keep responsive logistics and account layouts in the shared stylesheets; constrain grid children and scroll wide tables locally so phone layouts do not clip content.
+
 - Keep reusable logistics UI in src/components and content pages in TanStack leaf routes; this preserves shared navigation and independent page metadata.
 - Restrict direct company_settings table access to admin RLS and serve public site settings through a server function; read exact-code tracking through publishable-client server functions, while private shipment lists and staff mutations use authenticated RLS.
 - Store all incoming contact and support messages in the staff inbox, with explicit receipt rather than simulated live-agent replies.

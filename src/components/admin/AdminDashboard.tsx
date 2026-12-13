@@ -435,6 +435,8 @@ export function AdminDashboard({
           )}
           {tab === "customers" && (
             <CustomersView
+              inquiries={inquiries}
+              settings={settings}
               shipments={shipments}
               store={store}
               globalSearch={globalSearch}

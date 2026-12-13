@@ -110,11 +110,11 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container header-inner">
-        <div className="flex items-center gap-3">
+        <div className="header-identity min-w-0">
           <LanguageSelector />
           <Logo />
           {pathname !== "/" && (
-            <div className="flex items-center gap-1 ml-2" aria-label="History navigation">
+            <div className="header-history" aria-label="History navigation">
               <Button
                 type="button"
                 variant="ghost"
