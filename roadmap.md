@@ -1,5 +1,9 @@
 # OPUS EXPRESS DELIVERY
 
+- [ ] Replace tracking embeds with a free city map and animated recorded-city route.
+- [ ] Connect admin travel percentage and total distance to persistent tracking data with automatic travelled/remaining kilometres.
+- [ ] Polish travel controls and verify tracking and admin updates.
+
 - [x] Adapt shared public, account, and staff styles for phone and desktop widths; verify all public pages, account windows, navigation, tracking, and staff sign-in at 320–1920px.
 - [ ] Verify signed-in staff layouts with real records: requires authorized staff sign-in; shared styles and existing staff tests pass.
 

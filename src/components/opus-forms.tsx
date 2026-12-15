@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowRight, PackageCheck, Search, Send, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,7 +7,7 @@ import { trackingSchema, inquirySchema } from "@/lib/opus";
 import { trackShipment, sendInquiry } from "@/lib/opus.functions";
 import { useLanguage } from "@/lib/i18n";
 import type { Database } from "@/integrations/supabase/types";
-type Shipment = Database["public"]["Functions"]["track_shipment"]["Returns"][number];
+type Shipment = Database["public"]["Functions"]["track_shipment_details"]["Returns"][number];
 export function TrackingForm({ compact = false }: { compact?: boolean }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -15,6 +15,32 @@ export function TrackingForm({ compact = false }: { compact?: boolean }) {
   const [result, setResult] = useState<Shipment | null>(null);
   const track = useServerFn(trackShipment);
   const { t } = useLanguage();
+  useEffect(() => {
+    if (!result) return;
+    const trackingCode = result.tracking_code;
+    let cancelled = false;
+    let running = false;
+    const refresh = async () => {
+      if (running || document.hidden) return;
+      running = true;
+      try {
+        const updated = await track({ data: trackingCode });
+        if (!cancelled && updated) setResult(updated);
+      } catch {
+        /* Keep the latest successfully recorded result. */
+      } finally {
+        running = false;
+      }
+    };
+    const timer = window.setInterval(() => void refresh(), 30000);
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [result?.tracking_code, track]);
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     setResult(null);

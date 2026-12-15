@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "tw-animate-css";
+@import "leaflet/dist/leaflet.css";
 @source "../src";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
@@ -2529,5 +2530,110 @@ h3 {
   }
   .hero-bottom-label {
     letter-spacing: 0;
+  }
+}
+
+/* Free city-level shipment map. */
+.trk-city-map {
+  height: 380px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--ink);
+  z-index: 0;
+}
+.trk-map-loading {
+  display: grid;
+  place-items: center;
+}
+.trk-map-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.trk-map-tabs button {
+  white-space: normal;
+}
+.trk-city-pin {
+  background: transparent;
+}
+.trk-city-pin span {
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--support);
+  border: 3px solid var(--paper);
+  box-shadow: var(--shadow-float);
+}
+.trk-city-route {
+  stroke: var(--primary);
+}
+.trk-route-arrow {
+  background: var(--paper);
+  border: 1px solid var(--primary);
+  border-radius: 50%;
+  color: var(--primary);
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  line-height: 1;
+}
+.trk-route-arrow span {
+  display: block;
+}
+.trk-map-notice {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.trk-city-list {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+.trk-city-list li {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 10px;
+  font-size: 13px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+.trk-city-list span,
+.trk-map-source {
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.trk-city-list strong {
+  overflow-wrap: anywhere;
+}
+.trk-distance-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.trk-distance-summary small {
+  display: block;
+  color: var(--muted-foreground);
+  font-size: 11px;
+}
+.trk-distance-summary strong {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .trk-city-map {
+    height: 330px;
+  }
+  .trk-distance-summary {
+    gap: 8px;
+  }
+  .trk-map-tabs {
+    flex: 1;
   }
 }

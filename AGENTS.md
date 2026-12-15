@@ -40,3 +40,7 @@ use the editor.
 - Store all incoming contact and support messages in the staff inbox, with explicit receipt rather than simulated live-agent replies.
 - Store staff privileges only in user_roles, assigned out of band; account registration never grants administration.
 - Derive sitemap URLs from the router using required staticData.sitemap decisions; exclude staff and account-recovery pages and omit lastmod without authoritative content timestamps so search discovery stays accurate.
+
+- Keep shipment percentage, total distance, and ordered future connecting cities on the shipment row under existing staff RLS; exact-code public tracking reads them through track_shipment_details so devices share saved progress.
+- Render the free city map through a lazy browser-only Leaflet module with a local GeoNames directory; never guess ambiguous city coordinates or present animated planned links as live GPS or road routing.
+- Derive travelled and remaining kilometres from total journey distance and saved percentage using the shared travel helper; do not persist duplicate derived distances.

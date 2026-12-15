@@ -213,7 +213,9 @@
   font-weight: 500;
   cursor: pointer;
   text-align: left;
-  transition: background 0.15s, color 0.15s;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 .adm-nav-item:hover {
   background: rgba(255, 255, 255, 0.06);
@@ -575,7 +577,9 @@
   border: 1px solid transparent;
   cursor: pointer;
   text-decoration: none;
-  transition: background 0.15s, border-color 0.15s;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
 }
 .adm-btn:disabled {
   opacity: 0.6;
@@ -877,4 +881,54 @@
 .adm-badge.amber {
   background: #fef3c7;
   color: #92400e;
+}
+
+.adm-travel-controls {
+  display: grid;
+  gap: 16px;
+  padding-block: 18px;
+  border-block: 1px solid var(--adm-border);
+  color: var(--adm-text);
+}
+.adm-travel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.adm-travel-heading strong {
+  font-size: 16px;
+}
+.adm-travel-heading output {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--adm-accent);
+  font-variant-numeric: tabular-nums;
+}
+.adm-travel-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 90px;
+  align-items: center;
+  gap: 16px;
+}
+.adm-travel-inputs input[type="range"] {
+  accent-color: var(--adm-accent);
+  padding: 0;
+}
+.adm-travel-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+  gap: 20px;
+  border-left: 3px solid var(--adm-accent);
+  padding-left: 14px;
+}
+.adm-travel-metrics dt {
+  color: var(--adm-muted);
+  font-size: 12px;
+}
+.adm-travel-metrics dd {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }

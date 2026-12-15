@@ -84,33 +84,42 @@ export type Database = {
       }
       shipments: {
         Row: {
+          arrival_percentage: number | null
           current_location: string
           destination: string
           estimated_delivery: string | null
           id: string
           origin: string
+          route_cities: string[]
           status: string
+          total_distance_km: number | null
           tracking_code: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          arrival_percentage?: number | null
           current_location?: string
           destination: string
           estimated_delivery?: string | null
           id?: string
           origin: string
+          route_cities?: string[]
           status?: string
+          total_distance_km?: number | null
           tracking_code: string
           updated_at?: string
         }
         Update: {
+          arrival_percentage?: number | null
           current_location?: string
           destination?: string
           estimated_delivery?: string | null
           id?: string
           origin?: string
+          route_cities?: string[]
           status?: string
+          total_distance_km?: number | null
           tracking_code?: string
           updated_at?: string
         }
@@ -155,6 +164,21 @@ export type Database = {
           estimated_delivery: string
           origin: string
           status: string
+          tracking_code: string
+          updated_at: string
+        }[]
+      }
+      track_shipment_details: {
+        Args: { code: string }
+        Returns: {
+          arrival_percentage: number
+          current_location: string
+          destination: string
+          estimated_delivery: string
+          origin: string
+          route_cities: string[]
+          status: string
+          total_distance_km: number
           tracking_code: string
           updated_at: string
         }[]

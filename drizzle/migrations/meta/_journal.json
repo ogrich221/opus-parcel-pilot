@@ -22,6 +22,13 @@
       "when": 1796460784196,
       "tag": "0002_restrict_company_settings_rls",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797320340739,
+      "tag": "0003_shipment_travel_progress",
+      "breakpoints": true
     }
   ]
 }

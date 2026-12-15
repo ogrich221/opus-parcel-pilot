@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   Plus,
   Trash2,
@@ -29,6 +29,8 @@ import {
   type PaymentStatus,
 } from "@/lib/admin-store";
 import { statusBadgeClass } from "./AdminOverview";
+import { TravelControls } from "./TravelControls";
+import { connectingCities } from "@/lib/travel";
 
 type Shipment = Database["public"]["Tables"]["shipments"]["Row"];
 
@@ -74,6 +76,8 @@ export function ShipmentsView({
   const [notes, setNotes] = useState("");
   const [docName, setDocName] = useState("");
   const [arrivalPct, setArrivalPct] = useState<number>(25);
+  const [distanceKm, setDistanceKm] = useState("");
+  const [routeCities, setRouteCities] = useState("");
 
   function startEdit(s: Shipment) {
     const meta = store.shipmentMeta[s.tracking_code] ?? {};
@@ -88,7 +92,9 @@ export function ShipmentsView({
     setDescription(meta.description ?? "");
     setNotes(meta.notes ?? "");
     setDocName(meta.documentName ?? "");
-    setArrivalPct(meta.arrivalPercentage ?? 25);
+    setArrivalPct(s.arrival_percentage ?? meta.arrivalPercentage ?? 25);
+    setDistanceKm(s.total_distance_km == null ? "" : String(s.total_distance_km));
+    setRouteCities(s.route_cities.join("\n"));
   }
 
   function clearForm() {
@@ -104,6 +110,8 @@ export function ShipmentsView({
     setNotes("");
     setDocName("");
     setArrivalPct(25);
+    setDistanceKm("");
+    setRouteCities("");
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -116,6 +124,9 @@ export function ShipmentsView({
     setBusy(true);
     const record = {
       tracking_code: parsed.data,
+      arrival_percentage: arrivalPct,
+      total_distance_km: distanceKm.trim() ? Number(distanceKm) : null,
+      route_cities: connectingCities(routeCities),
       origin: origin.trim(),
       destination: destination.trim(),
       current_location: location.trim(),
@@ -353,11 +364,7 @@ export function ShipmentsView({
             </label>
             <label className="adm-field">
               <span>Estimated Delivery</span>
-              <input
-                type="date"
-                value={eta}
-                onChange={(e) => setEta(e.target.value)}
-              />
+              <input type="date" value={eta} onChange={(e) => setEta(e.target.value)} />
             </label>
           </div>
           <div className="adm-form-grid">
@@ -383,16 +390,14 @@ export function ShipmentsView({
               </select>
             </label>
           </div>
-          <label className="adm-field">
-            <span>Shipment Progress ({arrivalPct}%)</span>
-            <input
-              type="range"
-              min={0}
-              max={100}
-              value={arrivalPct}
-              onChange={(e) => setArrivalPct(Number(e.target.value))}
-            />
-          </label>
+          <TravelControls
+            percentage={arrivalPct}
+            distance={distanceKm}
+            cities={routeCities}
+            onPercentage={setArrivalPct}
+            onDistance={setDistanceKm}
+            onCities={setRouteCities}
+          />
           <label className="adm-field">
             <span>Description</span>
             <input
@@ -412,10 +417,7 @@ export function ShipmentsView({
           </label>
           <label className="adm-field">
             <span>Attached Document</span>
-            <input
-              type="file"
-              onChange={(e) => setDocName(e.target.files?.[0]?.name ?? "")}
-            />
+            <input type="file" onChange={(e) => setDocName(e.target.files?.[0]?.name ?? "")} />
             {docName && <small style={{ color: "#64748b" }}>Attached: {docName}</small>}
           </label>
           <button type="submit" className="adm-btn adm-btn-primary" disabled={busy}>
@@ -524,11 +526,12 @@ export function TrackingView({
   const [eventDate, setEventDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [eventTime, setEventTime] = useState(() => new Date().toTimeString().slice(0, 5));
   const [eventNote, setEventNote] = useState("");
-  const [arrivalPct, setArrivalPct] = useState<number>(50);
-  const [paymentMethods, setPaymentMethods] = useState<string[]>([
-    "Bank Transfer",
-    "Card Payment",
-  ]);
+  const [arrivalPct, setArrivalPct] = useState<number>(shipments[0]?.arrival_percentage ?? 50);
+  const [distanceKm, setDistanceKm] = useState(
+    shipments[0]?.total_distance_km == null ? "" : String(shipments[0]?.total_distance_km),
+  );
+  const [routeCities, setRouteCities] = useState(shipments[0]?.route_cities.join("\n") ?? "");
+  const [paymentMethods, setPaymentMethods] = useState<string[]>(["Bank Transfer", "Card Payment"]);
   const [paymentNote, setPaymentNote] = useState("");
   const [paymentAmount, setPaymentAmount] = useState("");
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("pending");
@@ -545,10 +548,20 @@ export function TrackingView({
     setSelectedCode(code);
     setEditingEventId(null);
     const meta = store.shipmentMeta[code];
-    setArrivalPct(meta?.arrivalPercentage ?? 50);
+    const selected = shipments.find((shipment) => shipment.tracking_code === code);
+    setArrivalPct(selected?.arrival_percentage ?? meta?.arrivalPercentage ?? 50);
+    setDistanceKm(selected?.total_distance_km == null ? "" : String(selected.total_distance_km));
+    setRouteCities(selected?.route_cities.join("\n") ?? "");
+    setEventStatus(selected?.status ?? SHIPMENT_STATUSES[3]);
+    setEventLocation(selected?.current_location ?? "");
+    setEta(selected?.estimated_delivery ?? "");
     setPaymentMethods(meta?.paymentMethods ?? ["Bank Transfer", "Card Payment"]);
     setPaymentNote(meta?.paymentNote ?? "");
   }
+
+  useEffect(() => {
+    if (activeShipment) selectShipment(activeShipment.tracking_code);
+  }, [activeShipment?.id]);
 
   function startEditStep(ev: {
     id: string;
@@ -585,6 +598,9 @@ export function TrackingView({
       .from("shipments")
       .update({
         status: nextStatus,
+        arrival_percentage: nextPct,
+        total_distance_km: distanceKm.trim() ? Number(distanceKm) : null,
+        route_cities: connectingCities(routeCities),
         current_location: eventLocation.trim() || activeShipment.current_location,
         estimated_delivery: eta.trim() || activeShipment.estimated_delivery,
         updated_at: new Date().toISOString(),
@@ -608,7 +624,9 @@ export function TrackingView({
                   ...ev,
                   status: nextStatus,
                   location:
-                    eventLocation.trim() || activeShipment.current_location || activeShipment.origin,
+                    eventLocation.trim() ||
+                    activeShipment.current_location ||
+                    activeShipment.origin,
                   date: eventDate,
                   time: eventTime,
                   note: eventNote.trim() || `Updated to ${nextStatus}`,
@@ -755,49 +773,37 @@ export function TrackingView({
             <div className="adm-form-grid">
               <label className="adm-field">
                 <span>Date</span>
-                <input type="date" value={eventDate} onChange={(e) => setEventDate(e.target.value)} />
+                <input
+                  type="date"
+                  value={eventDate}
+                  onChange={(e) => setEventDate(e.target.value)}
+                />
               </label>
               <label className="adm-field">
                 <span>Time</span>
-                <input type="time" value={eventTime} onChange={(e) => setEventTime(e.target.value)} />
+                <input
+                  type="time"
+                  value={eventTime}
+                  onChange={(e) => setEventTime(e.target.value)}
+                />
               </label>
             </div>
-            <label className="adm-field">
-              <span>Shipment Arrival Percentage ({arrivalPct}%)</span>
-              <div className="adm-btn-row">
-                <input
-                  type="range"
-                  min={0}
-                  max={100}
-                  value={arrivalPct}
-                  onChange={(e) => setArrivalPct(Number(e.target.value))}
-                  style={{ flex: 1, accentColor: "#e52b32" }}
-                />
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  value={arrivalPct}
-                  onChange={(e) => setArrivalPct(Number(e.target.value))}
-                  style={{ width: 80 }}
-                />
-              </div>
-            </label>
+            <TravelControls
+              percentage={arrivalPct}
+              distance={distanceKm}
+              cities={routeCities}
+              onPercentage={setArrivalPct}
+              onDistance={setDistanceKm}
+              onCities={setRouteCities}
+            />
             <div className="adm-form-grid">
               <label className="adm-field">
                 <span>Update Estimated Delivery</span>
-                <input
-                  type="date"
-                  value={eta}
-                  onChange={(e) => setEta(e.target.value)}
-                />
+                <input type="date" value={eta} onChange={(e) => setEta(e.target.value)} />
               </label>
               <label className="adm-field">
                 <span>Proof of Delivery (optional)</span>
-                <input
-                  type="file"
-                  onChange={(e) => setPodName(e.target.files?.[0]?.name ?? "")}
-                />
+                <input type="file" onChange={(e) => setPodName(e.target.files?.[0]?.name ?? "")} />
               </label>
             </div>
             <label className="adm-field">
@@ -1212,11 +1218,7 @@ export function CustomersView({
                     <td>
                       <span
                         className={`adm-badge ${
-                          c.status === "active"
-                            ? "green"
-                            : c.status === "pending"
-                              ? "amber"
-                              : "red"
+                          c.status === "active" ? "green" : c.status === "pending" ? "amber" : "red"
                         }`}
                       >
                         {c.status}
@@ -1758,10 +1760,7 @@ export function PaymentsView({
             </div>
             <label className="adm-field">
               <span>Initial Verification Status</span>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as PaymentStatus)}
-              >
+              <select value={status} onChange={(e) => setStatus(e.target.value as PaymentStatus)}>
                 <option value="pending">Pending Verification</option>
                 <option value="paid">Verified Paid</option>
                 <option value="failed">Failed</option>

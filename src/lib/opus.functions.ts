@@ -56,7 +56,7 @@ export const getSettings = createServerFn({ method: "GET" }).handler(async () =>
 export const trackShipment = createServerFn({ method: "POST" })
   .inputValidator((code: string) => trackingSchema.parse(code))
   .handler(async ({ data }) => {
-    const result = await publicClient().rpc("track_shipment", { code: data });
+    const result = await publicClient().rpc("track_shipment_details", { code: data });
     if (result.error) throw new Error("Tracking is temporarily unavailable. Please try again.");
     return result.data?.[0] ?? null;
   });
