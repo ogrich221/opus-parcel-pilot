@@ -7,7 +7,7 @@ import { trackingSchema, inquirySchema } from "@/lib/opus";
 import { trackShipment, sendInquiry } from "@/lib/opus.functions";
 import { useLanguage } from "@/lib/i18n";
 import type { Database } from "@/integrations/supabase/types";
-type Shipment = Database["public"]["Functions"]["track_shipment_details"]["Returns"][number];
+type Shipment = NonNullable<Awaited<ReturnType<typeof trackShipment>>>;
 export function TrackingForm({ compact = false }: { compact?: boolean }) {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);

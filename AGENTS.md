@@ -44,3 +44,6 @@ use the editor.
 - Keep shipment percentage, total distance, and ordered future connecting cities on the shipment row under existing staff RLS; exact-code public tracking reads them through track_shipment_details so devices share saved progress.
 - Render the free city map through a lazy browser-only Leaflet module with a local GeoNames directory; never guess ambiguous city coordinates or present animated planned links as live GPS or road routing.
 - Derive travelled and remaining kilometres from total journey distance and saved percentage using the shared travel helper; do not persist duplicate derived distances.
+
+- Validate new booking contacts, weight, and fragile selection in both the booking form schema and a database trigger; keep personal contact columns out of public tracking responses.
+- Append shipment travel history through a database trigger and read it by exact tracking code for customers; staff history is immutable so new updates cannot erase recorded movement.

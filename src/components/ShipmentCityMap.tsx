@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import { MapPin, Route, Play, Pause, Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { resolveCity } from "@/lib/city-directory";
+import { loadCityDirectory, resolveCity } from "@/lib/city-directory";
 import { routePosition, type CityPoint } from "@/lib/travel";
 
 export default function ShipmentCityMap({
@@ -18,16 +18,32 @@ export default function ShipmentCityMap({
 }) {
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
+  const animationProgress = useRef(0);
   const [view, setView] = useState<"current" | "route" | "destination">("current");
   const [moving, setMoving] = useState(true);
   const [tileError, setTileError] = useState(false);
+  const [ready, setReady] = useState(false);
   const names = [current, ...cities, destination].filter(
     (name, i, all) => i === 0 || name !== all[i - 1],
   );
-  const points = names.map(resolveCity);
+  const points = names.map((name) => (ready ? resolveCity(name) : null));
   const unresolved = names.filter((_, i) => !points[i]);
   const known = points.filter((point): point is CityPoint => point !== null);
   const routeKey = JSON.stringify(names);
+
+  useEffect(() => {
+    let cancelled = false;
+    animationProgress.current = 0;
+    setReady(false);
+    loadCityDirectory(names)
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [routeKey]);
 
   useEffect(() => {
     if (!container.current) return;
@@ -53,10 +69,10 @@ export default function ShipmentCityMap({
     const instance = map.current;
     if (!instance) return;
     const layer = L.layerGroup().addTo(instance);
-    known.forEach((point) => {
+    known.forEach((point, index) => {
       const marker = L.marker([point.lat, point.lng], {
         icon: L.divIcon({
-          className: "trk-city-pin",
+          className: `trk-city-pin ${index === 0 ? "current" : index === known.length - 1 ? "destination" : "connection"}`,
           html: '<span aria-hidden="true"></span>',
           iconSize: [20, 20],
           iconAnchor: [10, 10],
@@ -64,7 +80,7 @@ export default function ShipmentCityMap({
       }).addTo(layer);
       const text = document.createElement("span");
       text.textContent = point.name;
-      marker.bindTooltip(text, { direction: "top" });
+      marker.bindTooltip(text, { direction: "top", permanent: true });
     });
     let animation = 0;
     if (unresolved.length === 0 && known.length > 1 && !delivered) {
@@ -72,7 +88,7 @@ export default function ShipmentCityMap({
         known.map((point) => [point.lat, point.lng] as [number, number]),
         { className: "trk-city-route", weight: 4, dashArray: "8 7" },
       ).addTo(layer);
-      const first = known[0];
+      const first = routePosition(known, animationProgress.current);
       if (first) {
         const arrow = L.marker([first.lat, first.lng], {
           icon: L.divIcon({
@@ -84,9 +100,10 @@ export default function ShipmentCityMap({
           zIndexOffset: 1000,
         }).addTo(layer);
         const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        const started = performance.now();
+        const started = performance.now() - animationProgress.current * 12000;
         const tick = (now: number) => {
           const fraction = ((now - started) % 12000) / 12000;
+          animationProgress.current = fraction;
           const point = routePosition(known, fraction);
           const next = routePosition(known, Math.min(1, fraction + 0.002));
           if (point && next) {
@@ -104,7 +121,7 @@ export default function ShipmentCityMap({
       cancelAnimationFrame(animation);
       layer.remove();
     };
-  }, [routeKey, moving, delivered]);
+  }, [routeKey, moving, delivered, ready]);
 
   useEffect(() => {
     const instance = map.current;
@@ -121,7 +138,7 @@ export default function ShipmentCityMap({
         padding: [35, 35],
         maxZoom: 11,
       });
-  }, [view, routeKey]);
+  }, [view, routeKey, ready]);
 
   return (
     <section className="trk-map-section">
@@ -174,7 +191,7 @@ export default function ShipmentCityMap({
         className="trk-city-map"
         aria-label={`City map from ${current} to ${destination}`}
       />
-      {unresolved.length > 0 && (
+      {ready && unresolved.length > 0 && (
         <p className="trk-map-notice" role="status">
           City position unavailable: {unresolved.join(" · ")}. A city and country or coordinates are
           needed.

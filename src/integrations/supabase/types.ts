@@ -82,6 +82,48 @@ export type Database = {
         }
         Relationships: []
       }
+      shipment_history: {
+        Row: {
+          arrival_percentage: number | null
+          id: string
+          location: string
+          note: string
+          recorded_at: string
+          shipment_id: string
+          status: string
+          total_distance_km: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          arrival_percentage?: number | null
+          id?: string
+          location: string
+          note?: string
+          recorded_at?: string
+          shipment_id: string
+          status: string
+          total_distance_km?: number | null
+        }
+        Update: {
+          arrival_percentage?: number | null
+          id?: string
+          location?: string
+          note?: string
+          recorded_at?: string
+          shipment_id?: string
+          status?: string
+          total_distance_km?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shipment_history_shipment_id_fkey"
+            columns: ["shipment_id"]
+            isOneToOne: false
+            referencedRelation: "shipments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shipments: {
         Row: {
           arrival_percentage: number | null
@@ -89,12 +131,17 @@ export type Database = {
           destination: string
           estimated_delivery: string | null
           id: string
+          is_fragile: boolean | null
           origin: string
+          receiver_contact: Json | null
           route_cities: string[]
+          sender_contact: Json | null
           status: string
           total_distance_km: number | null
           tracking_code: string
+          tracking_note: string
           updated_at: string
+          weight_kg: number | null
         }
         ComputedFields: never
         Insert: {
@@ -103,12 +150,17 @@ export type Database = {
           destination: string
           estimated_delivery?: string | null
           id?: string
+          is_fragile?: boolean | null
           origin: string
+          receiver_contact?: Json | null
           route_cities?: string[]
+          sender_contact?: Json | null
           status?: string
           total_distance_km?: number | null
           tracking_code: string
+          tracking_note?: string
           updated_at?: string
+          weight_kg?: number | null
         }
         Update: {
           arrival_percentage?: number | null
@@ -116,12 +168,17 @@ export type Database = {
           destination?: string
           estimated_delivery?: string | null
           id?: string
+          is_fragile?: boolean | null
           origin?: string
+          receiver_contact?: Json | null
           route_cities?: string[]
+          sender_contact?: Json | null
           status?: string
           total_distance_km?: number | null
           tracking_code?: string
+          tracking_note?: string
           updated_at?: string
+          weight_kg?: number | null
         }
         Relationships: []
       }
@@ -181,6 +238,18 @@ export type Database = {
           total_distance_km: number
           tracking_code: string
           updated_at: string
+        }[]
+      }
+      track_shipment_history: {
+        Args: { code: string }
+        Returns: {
+          arrival_percentage: number
+          id: string
+          location: string
+          note: string
+          recorded_at: string
+          status: string
+          total_distance_km: number
         }[]
       }
     }

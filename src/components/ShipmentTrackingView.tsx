@@ -1,18 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { ClientOnly } from "@tanstack/react-router";
 import { travelMetrics } from "@/lib/travel";
-import {
-  MapPin,
-  PackageCheck,
-  Navigation,
-  Globe,
-  Compass,
-  Clock,
-  CheckCircle2,
-  Circle,
-  AlertTriangle,
-  ExternalLink,
-} from "lucide-react";
+import { MapPin, PackageCheck, Clock, CheckCircle2, Circle, AlertTriangle } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 import { loadAdminStore, type PaymentRecord, type TrackingEvent } from "@/lib/admin-store";
 
@@ -20,6 +9,7 @@ type Shipment = Database["public"]["Functions"]["track_shipment"]["Returns"][num
   arrival_percentage?: number | null;
   total_distance_km?: number | null;
   route_cities?: string[];
+  travel_history?: Database["public"]["Functions"]["track_shipment_history"]["Returns"];
 };
 const ShipmentCityMap = lazy(() => import("@/components/ShipmentCityMap"));
 
@@ -54,13 +44,25 @@ export function ShipmentTrackingView({ shipment }: { shipment: Shipment }) {
 
   useEffect(() => {
     const store = loadAdminStore();
-    setTimeline(store.trackingEvents.filter((ev) => ev.trackingCode === shipment.tracking_code));
+    setTimeline(
+      shipment.travel_history
+        ? shipment.travel_history.map((row) => ({
+            id: row.id,
+            trackingCode: shipment.tracking_code,
+            status: row.status,
+            location: row.location,
+            date: new Date(row.recorded_at).toLocaleDateString(),
+            time: new Date(row.recorded_at).toLocaleTimeString(),
+            note: `${row.note}${row.arrival_percentage == null ? "" : ` · Travel progress: ${row.arrival_percentage}%`}`,
+          }))
+        : store.trackingEvents.filter((ev) => ev.trackingCode === shipment.tracking_code),
+    );
     const meta = store.shipmentMeta[shipment.tracking_code];
     setCustomArrivalPct(meta?.arrivalPercentage);
     setPaymentMethods(meta?.paymentMethods ?? []);
     setPaymentNote(meta?.paymentNote ?? "");
     setLinkedPayment(store.payments.find((p) => p.trackingCode === shipment.tracking_code));
-  }, [shipment.tracking_code]);
+  }, [shipment.tracking_code, shipment.travel_history]);
 
   const currentLoc = shipment.current_location?.trim() || shipment.origin;
   const isAlertStatus = ["Delivery Attempted", "On Hold", "Returned to Sender"].includes(

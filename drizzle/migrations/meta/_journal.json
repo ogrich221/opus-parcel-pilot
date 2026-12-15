@@ -29,6 +29,20 @@
       "when": 1797320340739,
       "tag": "0003_shipment_travel_progress",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797320664789,
+      "tag": "0004_shipment_contacts_and_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797320749310,
+      "tag": "0005_optimize_staff_history_policy",
+      "breakpoints": true
     }
   ]
 }

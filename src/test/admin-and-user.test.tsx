@@ -40,20 +40,30 @@ import { AdminLogin } from "@/components/admin/AdminLogin";
 describe("Public routes and navigation", () => {
   it("resolves all public and admin routes without 404", () => {
     const router = getRouter();
-    for (const path of ["/", "/about", "/services", "/track", "/contact", "/admin", "/reset-password"]) {
+    for (const path of [
+      "/",
+      "/about",
+      "/services",
+      "/track",
+      "/contact",
+      "/admin",
+      "/reset-password",
+    ]) {
       const matches = router.matchRoutes(path, {});
       expect(matches.length).toBeGreaterThan(0);
     }
   });
 });
 
-describe("Live ShipmentTrackingView (Map, Satellite, 360, Arrival %, Payments)", () => {
-  it("renders arrival percentage, payment options, and switches map/satellite/360 views", () => {
+vi.mock("@/components/ShipmentCityMap", () => ({ default: () => null }));
+
+describe("Recorded shipment progress and payment options", () => {
+  it("uses saved shipment progress instead of browser-only progress", () => {
     saveAdminStore({
       ...defaultAdminStore,
       shipmentMeta: {
         "OPUS-LIVE1234": {
-          arrivalPercentage: 78,
+          arrivalPercentage: 23,
           paymentMethods: ["Bank Transfer", "Card Payment"],
           paymentNote: "Payable upon customs release",
         },
@@ -79,6 +89,9 @@ describe("Live ShipmentTrackingView (Map, Satellite, 360, Arrival %, Payments)",
           destination: "New York, USA",
           current_location: "Frankfurt Air Hub",
           status: "In Transit",
+          arrival_percentage: 78,
+          total_distance_km: 1000,
+          route_cities: [],
           estimated_delivery: "2026-12-06",
           updated_at: "2026-12-04T10:30:00Z",
         }}
@@ -88,14 +101,6 @@ describe("Live ShipmentTrackingView (Map, Satellite, 360, Arrival %, Payments)",
     expect(screen.getByText("78%")).toBeInTheDocument();
     expect(screen.getByText("Shipment arrival: 78%")).toBeInTheDocument();
     expect(screen.getByText(/Bank Transfer · Card Payment/)).toBeInTheDocument();
-
-    const satBtn = screen.getByRole("tab", { name: /Satellite View/i });
-    fireEvent.click(satBtn);
-    expect(satBtn).toHaveAttribute("aria-selected", "true");
-
-    const view360Btn = screen.getByRole("tab", { name: /360° View/i });
-    fireEvent.click(view360Btn);
-    expect(view360Btn).toHaveAttribute("aria-selected", "true");
   });
 });
 

@@ -1,0 +1,1 @@
+ALTER POLICY staff_history ON public.shipment_history USING ((select public.has_role((select auth.uid()),'admin')));

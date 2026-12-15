@@ -31,6 +31,13 @@ import {
 import { statusBadgeClass } from "./AdminOverview";
 import { TravelControls } from "./TravelControls";
 import { connectingCities } from "@/lib/travel";
+import {
+  bookingDetailsSchema,
+  contactDetailsSchema,
+  emptyContact,
+  type ShipmentContact,
+} from "@/lib/shipment-booking";
+import { ShipmentDetailsFields } from "./ShipmentDetailsFields";
 
 type Shipment = Database["public"]["Tables"]["shipments"]["Row"];
 
@@ -78,6 +85,10 @@ export function ShipmentsView({
   const [arrivalPct, setArrivalPct] = useState<number>(25);
   const [distanceKm, setDistanceKm] = useState("");
   const [routeCities, setRouteCities] = useState("");
+  const [sender, setSender] = useState<ShipmentContact>(emptyContact);
+  const [receiver, setReceiver] = useState<ShipmentContact>(emptyContact);
+  const [weight, setWeight] = useState("");
+  const [fragile, setFragile] = useState("");
 
   function startEdit(s: Shipment) {
     const meta = store.shipmentMeta[s.tracking_code] ?? {};
@@ -95,6 +106,10 @@ export function ShipmentsView({
     setArrivalPct(s.arrival_percentage ?? meta.arrivalPercentage ?? 25);
     setDistanceKm(s.total_distance_km == null ? "" : String(s.total_distance_km));
     setRouteCities(s.route_cities.join("\n"));
+    setSender(contactDetailsSchema.safeParse(s.sender_contact).data ?? emptyContact);
+    setReceiver(contactDetailsSchema.safeParse(s.receiver_contact).data ?? emptyContact);
+    setWeight(s.weight_kg == null ? "" : String(s.weight_kg));
+    setFragile(s.is_fragile == null ? "" : s.is_fragile ? "yes" : "no");
   }
 
   function clearForm() {
@@ -112,6 +127,10 @@ export function ShipmentsView({
     setArrivalPct(25);
     setDistanceKm("");
     setRouteCities("");
+    setSender(emptyContact);
+    setReceiver(emptyContact);
+    setWeight("");
+    setFragile("");
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -121,8 +140,22 @@ export function ShipmentsView({
       onToast("Use a tracking number of 8–40 letters, numbers, or hyphens.");
       return;
     }
+    const booking = bookingDetailsSchema.safeParse({
+      sender,
+      receiver,
+      weight: Number(weight),
+      fragile: fragile === "yes" ? true : fragile === "no" ? false : undefined,
+    });
+    if (!booking.success) {
+      onToast(booking.error.issues[0]?.message ?? "Complete shipment details.");
+      return;
+    }
     setBusy(true);
     const record = {
+      sender_contact: booking.data.sender,
+      receiver_contact: booking.data.receiver,
+      weight_kg: booking.data.weight,
+      is_fragile: booking.data.fragile,
       tracking_code: parsed.data,
       arrival_percentage: arrivalPct,
       total_distance_km: distanceKm.trim() ? Number(distanceKm) : null,
@@ -390,6 +423,16 @@ export function ShipmentsView({
               </select>
             </label>
           </div>
+          <ShipmentDetailsFields
+            sender={sender}
+            receiver={receiver}
+            weight={weight}
+            fragile={fragile}
+            onSender={setSender}
+            onReceiver={setReceiver}
+            onWeight={setWeight}
+            onFragile={setFragile}
+          />
           <TravelControls
             percentage={arrivalPct}
             distance={distanceKm}
@@ -540,9 +583,37 @@ export function TrackingView({
   const [busy, setBusy] = useState(false);
 
   const activeShipment = shipments.find((s) => s.tracking_code === selectedCode) ?? shipments[0];
-  const timeline = activeShipment
-    ? store.trackingEvents.filter((e) => e.trackingCode === activeShipment.tracking_code)
-    : [];
+  const [historyRows, setHistoryRows] = useState<
+    Database["public"]["Tables"]["shipment_history"]["Row"][]
+  >([]);
+  const timeline = historyRows.map((row) => ({
+    id: row.id,
+    status: row.status,
+    location: row.location,
+    date: new Date(row.recorded_at).toLocaleDateString(),
+    time: new Date(row.recorded_at).toLocaleTimeString(),
+    note: `${row.note}${row.arrival_percentage == null ? "" : ` · ${row.arrival_percentage}% travelled`}`,
+    proofOfDelivery: undefined,
+  }));
+  useEffect(() => {
+    let cancelled = false;
+    setHistoryRows([]);
+    if (activeShipment)
+      void supabase
+        .from("shipment_history")
+        .select("*")
+        .eq("shipment_id", activeShipment.id)
+        .order("recorded_at", { ascending: false })
+        .limit(200)
+        .then(({ data, error }) => {
+          if (cancelled) return;
+          if (error) onToast("Travel history could not be loaded. Please refresh.");
+          else setHistoryRows(data ?? []);
+        });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeShipment?.id, activeShipment?.updated_at]);
 
   function selectShipment(code: string) {
     setSelectedCode(code);
@@ -571,7 +642,7 @@ export function TrackingView({
     time: string;
     note: string;
   }) {
-    setEditingEventId(ev.id);
+    setEditingEventId(null);
     setEventStatus(ev.status);
     setEventLocation(ev.location);
     setEventDate(ev.date);
@@ -598,6 +669,7 @@ export function TrackingView({
       .from("shipments")
       .update({
         status: nextStatus,
+        tracking_note: eventNote.trim(),
         arrival_percentage: nextPct,
         total_distance_km: distanceKm.trim() ? Number(distanceKm) : null,
         route_cities: connectingCities(routeCities),
@@ -941,25 +1013,9 @@ export function TrackingView({
                           type="button"
                           className="adm-btn adm-btn-outline adm-btn-sm"
                           onClick={() => startEditStep(ev)}
-                          title="Edit step"
+                          title="Use this location in a new update"
                         >
                           <Edit3 size={12} />
-                        </button>
-                        <button
-                          type="button"
-                          className="adm-btn adm-btn-danger adm-btn-sm"
-                          onClick={() => {
-                            onUpdateStore(
-                              (prev) => ({
-                                ...prev,
-                                trackingEvents: prev.trackingEvents.filter((x) => x.id !== ev.id),
-                              }),
-                              "Movement step removed.",
-                            );
-                          }}
-                          title="Delete step"
-                        >
-                          <Trash2 size={12} />
                         </button>
                       </div>
                     </td>

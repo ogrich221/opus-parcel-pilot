@@ -932,3 +932,26 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+.adm-booking-details {
+  display: grid;
+  gap: 20px;
+}
+.adm-contact-fields,
+.adm-fragile-fields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.adm-contact-fields legend,
+.adm-fragile-fields legend {
+  color: var(--adm-text);
+  font-weight: 600;
+  font-size: 15px;
+  margin-bottom: 12px;
+}
+.adm-fragile-fields {
+  display: grid;
+  gap: 8px;
+}

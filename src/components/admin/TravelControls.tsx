@@ -71,6 +71,7 @@ export function TravelControls({
       <label className="adm-field">
         <span>Connecting cities ahead (one city, country per line)</span>
         <textarea
+          aria-label="Connecting cities ahead (one city, country per line)"
           rows={3}
           placeholder={"Paris, France\nBerlin, Germany"}
           value={cities}

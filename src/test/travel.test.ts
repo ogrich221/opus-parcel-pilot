@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { travelMetrics, connectingCities, routePosition } from "@/lib/travel";
-import { resolveCity } from "@/lib/city-directory";
+import { registerCities, resolveCity } from "@/lib/city-directory";
 
 describe("travel distance and progress", () => {
   it("recalculates kilometres when percentage changes", () => {
@@ -35,6 +35,10 @@ describe("travel distance and progress", () => {
     expect(routePosition(points, 1)?.lng).toBe(2);
   });
   it("never invents coordinates for unknown or ambiguous cities", () => {
+    registerCities([
+      ["London", "GB", 51.50853, -0.12574],
+      ["London", "CA", 42.98339, -81.23304],
+    ]);
     expect(resolveCity("Unknown Opus Facility")).toBeNull();
     expect(resolveCity("London")).toBeNull();
     expect(resolveCity("London, UK")?.lat).toBeCloseTo(51.5, 1);
