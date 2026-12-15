@@ -8,17 +8,10 @@ import {
   DollarSign,
   CreditCard,
 } from "lucide-react";
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-} from "recharts";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 import type { Database } from "@/integrations/supabase/types";
 import type { AdminStoreState } from "@/lib/admin-store";
+import { CopyTrackingCode } from "./CopyTrackingCode";
 
 type Shipment = Database["public"]["Tables"]["shipments"]["Row"];
 
@@ -31,9 +24,19 @@ interface AdminOverviewProps {
 export function statusBadgeClass(status: string): string {
   const s = status.toLowerCase();
   if (s.includes("delivered")) return "adm-badge green";
-  if (s.includes("failed") || s.includes("attempted") || s.includes("returned") || s.includes("hold"))
+  if (
+    s.includes("failed") ||
+    s.includes("attempted") ||
+    s.includes("returned") ||
+    s.includes("hold")
+  )
     return "adm-badge red";
-  if (s.includes("transit") || s.includes("out for") || s.includes("customs") || s.includes("picked"))
+  if (
+    s.includes("transit") ||
+    s.includes("out for") ||
+    s.includes("customs") ||
+    s.includes("picked")
+  )
     return "adm-badge blue";
   return "adm-badge amber";
 }
@@ -44,9 +47,13 @@ export function AdminOverview({ shipments, store, onNavigate }: AdminOverviewPro
     ["Shipment Registered", "Processing", "On Hold"].includes(s.status),
   ).length;
   const inTransit = shipments.filter((s) =>
-    ["Picked Up", "In Transit", "Arrived at Sorting Facility", "Customs Clearance", "Out for Delivery"].includes(
-      s.status,
-    ),
+    [
+      "Picked Up",
+      "In Transit",
+      "Arrived at Sorting Facility",
+      "Customs Clearance",
+      "Out for Delivery",
+    ].includes(s.status),
   ).length;
   const delivered = shipments.filter((s) => s.status === "Delivered").length;
   const failedDeliveries = shipments.filter((s) =>
@@ -231,7 +238,7 @@ export function AdminOverview({ shipments, store, onNavigate }: AdminOverviewPro
                   {shipments.slice(0, 5).map((s) => (
                     <tr key={s.id}>
                       <td>
-                        <strong>{s.tracking_code}</strong>
+                        <CopyTrackingCode trackingCode={s.tracking_code} />
                       </td>
                       <td>
                         {s.origin} → {s.destination}

@@ -625,6 +625,24 @@
   gap: 8px;
   flex-wrap: wrap;
 }
+.adm-tracking-copy,
+.adm-tracking-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.adm-tracking-copy > strong {
+  overflow-wrap: anywhere;
+}
+.adm-copy-tracking-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.adm-tracking-selector select {
+  min-width: 0;
+  max-width: 100%;
+}
 
 /* Tables */
 .adm-table-wrap {

@@ -38,6 +38,7 @@ import {
   type ShipmentContact,
 } from "@/lib/shipment-booking";
 import { ShipmentDetailsFields } from "./ShipmentDetailsFields";
+import { CopyTrackingCode } from "./CopyTrackingCode";
 
 type Shipment = Database["public"]["Tables"]["shipments"]["Row"];
 
@@ -288,7 +289,7 @@ export function ShipmentsView({
                   return (
                     <tr key={s.id}>
                       <td>
-                        <strong>{s.tracking_code}</strong>
+                        <CopyTrackingCode trackingCode={s.tracking_code} />
                         <div style={{ fontSize: 11.5, color: "#64748b" }}>
                           {s.current_location || "No location"}
                         </div>
@@ -364,6 +365,7 @@ export function ShipmentsView({
               >
                 <RefreshCw size={13} /> Generate
               </button>
+              <CopyTrackingCode trackingCode={codeInput.trim()} showCode={false} />
             </div>
           </label>
           <div className="adm-form-grid">
@@ -803,18 +805,27 @@ export function TrackingView({
               Update parcel movement steps, arrival percentage, and payment options.
             </p>
           </div>
-          <select
-            value={activeShipment?.tracking_code ?? ""}
-            onChange={(e) => selectShipment(e.target.value)}
-            style={{ height: 36, padding: "0 10px", borderRadius: 6, border: "1px solid #cbd5e1" }}
-          >
-            {shipments.length === 0 && <option value="">No shipments</option>}
-            {shipments.map((s) => (
-              <option key={s.id} value={s.tracking_code}>
-                {s.tracking_code} — {s.status}
-              </option>
-            ))}
-          </select>
+          <div className="adm-tracking-selector">
+            <select
+              aria-label="Shipment tracking code"
+              value={activeShipment?.tracking_code ?? ""}
+              onChange={(e) => selectShipment(e.target.value)}
+              style={{
+                height: 36,
+                padding: "0 10px",
+                borderRadius: 6,
+                border: "1px solid #cbd5e1",
+              }}
+            >
+              {shipments.length === 0 && <option value="">No shipments</option>}
+              {shipments.map((s) => (
+                <option key={s.id} value={s.tracking_code}>
+                  {s.tracking_code} — {s.status}
+                </option>
+              ))}
+            </select>
+            <CopyTrackingCode trackingCode={activeShipment?.tracking_code ?? ""} showCode={false} />
+          </div>
         </div>
 
         {!activeShipment ? (
